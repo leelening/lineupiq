@@ -14,8 +14,10 @@ on:
         description: "Draft group ID (blank = auto)"
         default: ""
   schedule:
-    # 10:00 and 17:00 ET (14:00 / 21:00 UTC) — refresh once slates post, again before tip-off.
-    - cron: "0 14,21 * * *"
+    # Hourly, about 7 am – 11 pm ET (12:17–04:17 UTC), so the slate list drops
+    # locked slates and picks up new ones quickly. The build only reads the
+    # lobby, so it is cheap. Minute 17: GitHub delays top-of-hour schedules most.
+    - cron: "17 12-23,0-4 * * *"
 
 permissions:
   contents: write   # commit history.csv back to main
@@ -61,11 +63,14 @@ jobs:
           npm test
 
       - name: Review past lineups, list today's slates, write site data
+        env:  # inputs go through env, never pasted into the script
+          MODE: ${{ inputs.mode }}
+          DRAFT_GROUP: ${{ inputs.draft_group }}
         run: |
-          ARGS=""
-          [ -n "${{ inputs.mode }}" ] && ARGS="$ARGS --mode ${{ inputs.mode }}"
-          [ -n "${{ inputs.draft_group }}" ] && ARGS="$ARGS --draft-group ${{ inputs.draft_group }}"
-          uv run site/build.py --out _site $ARGS
+          ARGS=()
+          [ -n "$MODE" ] && ARGS+=(--mode "$MODE")
+          [ -n "$DRAFT_GROUP" ] && ARGS+=(--draft-group "$DRAFT_GROUP")
+          uv run site/build.py --out _site "${ARGS[@]}"
 
       - name: Commit updated history.csv
         run: |
@@ -79,8 +84,16 @@ jobs:
           git pull --rebase origin main
           git push origin HEAD:main
 
+      # HiGHS is served from the site itself (the npm package, pinned with its
+      # integrity hash in package-lock.json) rather than a third-party CDN.
+      # __BUILD__ in index.html becomes the commit, so a cached old optimizer.js
+      # or solver is never paired with a newer page.
       - name: Assemble site
-        run: cp site/index.html site/optimizer.js _site/
+        run: |
+          mkdir -p _site/vendor
+          cp node_modules/highs/build/highs.mjs node_modules/highs/build/highs.wasm _site/vendor/
+          cp site/optimizer.js _site/
+          sed "s/__BUILD__/${GITHUB_SHA::7}/g" site/index.html > _site/index.html
 
       - uses: actions/upload-pages-artifact@v3
         with:

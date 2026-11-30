@@ -258,46 +258,66 @@ function solveSlate(highs, slate, prepared) {
   };
 }
 
+const startMs = r => parseUtc(r.start_time)?.getTime() ?? Infinity;
+
+/** Open slates first, then locked ones; each by start time, Classic after
+ * Showdowns that start at the same time. */
+export function slateOrder(a, b) {
+  return (a.locked - b.locked) || (startMs(a) - startMs(b)) || 0
+    || ((a.mode === "Classic") - (b.mode === "Classic"));
+}
+
 /**
  * Solve every slate from data/slates.json. getDraftables(draftGroupId) returns
- * a draftables response (all are requested at once); onProgress(k, n, slate)
- * may return a promise, e.g. to let the page repaint between solves. A slate
- * that fails does not block the rest; Showdowns repeating an earlier game are
- * skipped. Results are sorted by game date, Classic after Showdowns.
+ * a draftables response; all are requested at once. A slate is `locked` once
+ * its start_time has passed (`now`). onResult(entry) is called as each slate
+ * is solved (status "ok", "no_lineup", "error", or "skipped") and may return a
+ * promise, e.g. to let the page repaint. A slate that fails does not block the
+ * rest. A Showdown of a game already shown is skipped, except an In-Game
+ * Showdown whose game's pre-game Showdown has locked: it is then the only open
+ * contest for that game, so it replaces that one (entry.replaces). Returns the
+ * shown entries in slateOrder.
  */
-export async function solveAll(highs, slates, getDraftables, onProgress = () => {}) {
+export async function solveAll(highs, slates, getDraftables, { now = Date.now(), onResult = () => {} } = {}) {
   const fetched = slates.map(s => Promise.resolve()
     .then(() => getDraftables(s.draft_group))
     .then(data => ({ data }), error => ({ error })));
-  const results = [], seen = [];
+  const results = [], games = []; // games: {key, entry} per Showdown game shown
   for (const [k, s] of slates.entries()) {
-    await onProgress(k, slates.length, s);
-    const base = { mode: s.mode, draft_group: s.draft_group, slate: s.slate, lobby_url: s.lobby_url };
+    const start = parseUtc(s.start_time);
+    const meta = { start_time: s.start_time, locked: !!start && start.getTime() <= now, in_game: !!s.in_game };
+    const base = { mode: s.mode, draft_group: s.draft_group, slate: s.slate, lobby_url: s.lobby_url, ...meta };
     const { data, error } = await fetched[k];
+    let entry, game = null;
     if (error) {
-      results.push({ ...base, status: "error", message: error.message || String(error) });
-      continue;
-    }
-    try {
-      const prepared = parsePlayers(data, s.mode);
-      if (s.mode === "Captain") {
+      entry = { ...base, status: "error", message: error.message || String(error) };
+    } else {
+      try {
+        const prepared = parsePlayers(data, s.mode);
         const teams = new Set(prepared.players.map(p => p.team).filter(Boolean));
-        if (teams.size) {
-          const game = { teams, start: parseUtc(s.start_time), date: prepared.gameDate };
-          if (seen.some(g => sameGame(game, g))) continue;
-          seen.push(game);
+        if (s.mode === "Captain" && teams.size) {
+          const key = { teams, start, date: prepared.gameDate };
+          game = games.find(g => sameGame(key, g.key));
+          if (game && !(game.entry.locked && !meta.locked)) {
+            await onResult({ ...base, status: "skipped" });
+            continue;
+          }
+          if (!game) games.push(game = { key, entry: null });
         }
+        entry = { ...solveSlate(highs, s, prepared), ...meta };
+      } catch (e) {
+        const known = e instanceof NoLineupError;
+        if (!known) console.error(e);
+        entry = { ...base, status: known ? "no_lineup" : "error", message: e.message || String(e) };
       }
-      results.push(solveSlate(highs, s, prepared));
-    } catch (e) {
-      const known = e instanceof NoLineupError;
-      if (!known) console.error(e);
-      results.push({ ...base, status: known ? "no_lineup" : "error", message: e.message || String(e) });
     }
+    if (game?.entry) { // replaces the game's locked pre-game Showdown
+      results.splice(results.indexOf(game.entry), 1);
+      entry.replaces = game.entry.draft_group;
+    }
+    if (game) game.entry = entry;
+    results.push(entry);
+    await onResult(entry);
   }
-  const key = r => [r.game_date || "9999", r.mode === "Classic"];
-  return results.sort((a, b) => {
-    const [da, ca] = key(a), [db, cb] = key(b);
-    return da < db ? -1 : da > db ? 1 : ca - cb;
-  });
+  return results.sort(slateOrder);
 }

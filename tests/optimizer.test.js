@@ -13,9 +13,11 @@ import {
 const highs = await loadHighs();
 const fixture = name => JSON.parse(readFileSync(new URL(`fixtures/${name}.json`, import.meta.url), "utf8"));
 const total = lineup => round1(lineup.reduce((t, p) => t + p.projected_fppg, 0));
-const slate = (draft_group, mode, start_time) => ({
-  draft_group, mode, start_time, slate: `Slate ${draft_group}`, game_count: 1, lobby_url: `#${draft_group}`,
+const slate = (draft_group, mode, start_time, in_game = false) => ({
+  draft_group, mode, start_time, in_game, slate: `Slate ${draft_group}`, game_count: 1, lobby_url: `#${draft_group}`,
 });
+// A fixed "now": 2026-01-16 03:00 UTC (22:00 ET on Jan 15).
+const NOW = Date.parse("2026-01-16T03:00:00Z");
 
 test("Classic lineup matches main.py and obeys the roster rules", () => {
   const data = fixture("classic");
@@ -63,12 +65,24 @@ test("infeasible Classic slate reports no_lineup", () => {
 test("solveAll skips an In-Game Showdown of a game that tipped before midnight ET", async () => {
   const data = fixture("captain");
   const slates = [
-    slate(1, "Captain", "2026-01-16T04:00:00Z"), // 23:00 ET tip
-    slate(2, "Captain", "2026-01-16T05:00:00Z"), // 2H Showdown, 00:00 ET next day
+    slate(1, "Captain", "2026-01-16T04:00:00Z"), // 23:00 ET tip, still open at NOW
+    slate(2, "Captain", "2026-01-16T05:00:00Z", true), // 2H Showdown, 00:00 ET next day
     slate(3, "Captain", "2026-01-18T04:00:00Z"), // same teams, two days later
   ];
-  const results = await solveAll(highs, slates, async () => data);
-  assert.deepEqual(results.map(r => [r.draft_group, r.status]), [[1, "ok"], [3, "ok"]]);
+  const events = [];
+  const results = await solveAll(highs, slates, async () => data, { now: NOW, onResult: e => events.push(e) });
+  assert.deepEqual(results.map(r => [r.draft_group, r.status, r.locked]), [[1, "ok", false], [3, "ok", false]]);
+  assert.deepEqual(events.map(e => [e.draft_group, e.status]), [[1, "ok"], [2, "skipped"], [3, "ok"]]);
+});
+
+test("once the pre-game Showdown locks, its In-Game Showdown replaces it", async () => {
+  const data = fixture("captain");
+  const slates = [
+    slate(1, "Captain", "2026-01-16T02:00:00Z"), // tipped an hour before NOW: locked
+    slate(2, "Captain", "2026-01-16T03:15:00Z", true), // second half: still open
+  ];
+  const results = await solveAll(highs, slates, async () => data, { now: NOW });
+  assert.deepEqual(results.map(r => [r.draft_group, r.locked, r.replaces]), [[2, false, 1]]);
 });
 
 test("without start times, Showdowns of the same teams and date are one game", async () => {
@@ -77,22 +91,29 @@ test("without start times, Showdowns of the same teams and date are one game", a
   assert.deepEqual(results.map(r => r.draft_group), [1]);
 });
 
-test("a failing slate does not block the rest; Classic sorts after Showdowns", async () => {
-  const data = { 1: fixture("classic"), 2: fixture("captain") };
+test("a failing slate does not block the rest; open slates first, by start time", async () => {
+  const data = { 1: fixture("classic"), 2: fixture("captain"), 4: fixture("captain") };
   const results = await solveAll(
     highs,
-    [slate(1, "Classic", null), slate(2, "Captain", null), slate(3, "Captain", null)],
+    [
+      slate(2, "Captain", "2026-01-16T00:30:00Z"), // locked at NOW
+      slate(4, "Captain", "2026-01-17T00:00:00Z"), // tomorrow
+      slate(3, "Captain", "2026-01-16T03:30:00Z"),
+      slate(1, "Classic", "2026-01-16T03:30:00Z"), // same start: after the Showdown
+    ],
     async dg => {
       if (dg === 3) throw new Error("DraftKings returned HTTP 403");
       return data[dg];
     },
+    { now: NOW },
   );
-  assert.deepEqual(results.map(r => [r.draft_group, r.status]), [[2, "ok"], [1, "ok"], [3, "error"]]);
-  assert.equal(results[2].message, "DraftKings returned HTTP 403");
+  assert.deepEqual(results.map(r => [r.draft_group, r.status, r.locked]),
+    [[3, "error", false], [1, "ok", false], [4, "ok", false], [2, "ok", true]]);
+  assert.equal(results[0].message, "DraftKings returned HTTP 403");
   assert.equal(results[1].total_projected_fppg, data[1].expected.total_projected_fppg);
   assert.equal(results[1].teams, data[1].expected.teams);
-  assert.equal(results[0].teams, "DET @ BOS"); // the game's own name (away @ home), not sorted
-  assert.equal(results[0].teams, data[2].expected.teams);
+  assert.equal(results[2].teams, "DET @ BOS"); // the game's own name (away @ home), not sorted
+  assert.equal(results[2].teams, data[4].expected.teams);
 });
 
 test("the game id is read from DraftKings' nested competition (top level as a fallback)", () => {

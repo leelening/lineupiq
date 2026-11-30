@@ -84,30 +84,34 @@ def tool_version():
     }
 
 
-def _slate_info(lobby, draft_group_id):
-    """Human-readable slate label for a draft group id from lobby data."""
-    for dg in lobby.get("DraftGroups", []):
-        if dg.get("DraftGroupId") == draft_group_id:
-            return liq._draft_group_label(dg), dg.get("GameCount")
-    return f"Draft group {draft_group_id}", None
+def _start_time(dg):
+    """UTC start of a lobby draft group as "YYYY-MM-DDTHH:MM:SSZ", or None.
 
-
-def _start_time(lobby, draft_group_id):
-    """UTC start of a draft group from lobby data as "YYYY-MM-DDTHH:MM:SSZ", or None.
-
-    The page uses it to tell a late game's second-half In-Game Showdown (which
-    opens after midnight ET) from a different game of the same teams.
+    The page shows it as the slate's lock time, and uses it to tell a late
+    game's second-half In-Game Showdown (which opens after midnight ET) from a
+    different game of the same teams.
     """
-    for dg in lobby.get("DraftGroups", []):
-        if dg.get("DraftGroupId") == draft_group_id:
-            # e.g. "2026-12-02T05:00:00.0000000Z": 7 fractional digits, which
-            # datetime.fromisoformat rejects, so parse to the second.
-            try:
-                start = datetime.strptime((dg.get("StartDate") or "")[:19], "%Y-%m-%dT%H:%M:%S")
-            except ValueError:
-                return None
-            return start.isoformat() + "Z"
-    return None
+    try:  # e.g. "2026-12-02T05:00:00.0000000Z"; to the second is precise enough
+        start = datetime.strptime((dg.get("StartDate") or "")[:19], "%Y-%m-%dT%H:%M:%S")
+    except ValueError:
+        return None
+    return start.isoformat() + "Z"
+
+
+def _slate_entry(lobby, mode, draft_group_id):
+    """One data/slates.json entry, from the lobby's DraftGroups record."""
+    dg = next((g for g in lobby.get("DraftGroups", []) if g.get("DraftGroupId") == draft_group_id), {})
+    return {
+        "mode": mode,
+        "draft_group": draft_group_id,
+        "slate": liq._draft_group_label(dg) if dg else f"Draft group {draft_group_id}",
+        "game_count": dg.get("GameCount"),
+        # Second-half re-listing of a game; the page shows it only when the
+        # game's pre-game Showdown has locked or is missing.
+        "in_game": dg.get("GameTypeId") in liq.IN_GAME_SHOWDOWN_IDS,
+        "start_time": _start_time(dg),
+        "lobby_url": liq.LOBBY_DRAFT_GROUP_URL.format(group_id=draft_group_id),
+    }
 
 
 def review_history():
@@ -128,8 +132,8 @@ def review_history():
 
 
 def build(mode=None, draft_group=None):
-    """List today's slates for the page to solve: every single-game NBA Showdown
-    plus the main Classic slate (or just the requested mode / draft group)."""
+    """List the slates for the page to solve: every single-game NBA Showdown
+    plus each day's main Classic slate (or just the requested mode / draft group)."""
     generated_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     lobby = liq._api_get(liq.CONTESTS_URL)
 
@@ -148,17 +152,7 @@ def build(mode=None, draft_group=None):
             "message": "No NBA Captain or Classic slates on DraftKings today.",
         }
 
-    entries = []
-    for slate_mode, dg_id in slates:
-        label, game_count = _slate_info(lobby, dg_id)
-        entries.append({
-            "mode": slate_mode,
-            "draft_group": dg_id,
-            "slate": label,
-            "game_count": game_count,
-            "start_time": _start_time(lobby, dg_id),
-            "lobby_url": liq.LOBBY_DRAFT_GROUP_URL.format(group_id=dg_id),
-        })
+    entries = [_slate_entry(lobby, slate_mode, dg_id) for slate_mode, dg_id in slates]
     return {"status": "ok", "generated_at": generated_at, "slates": entries}
 
 

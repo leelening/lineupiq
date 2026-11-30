@@ -1,6 +1,6 @@
 {
   "private": true,
-  "description": "Tests for the in-browser optimizer (site/optimizer.js). Keep the highs version in sync with HIGHS_VERSION in site/index.html.",
+  "description": "The in-browser solver (HiGHS, copied into the site's vendor/ at deploy) and tests for site/optimizer.js.",
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.js"

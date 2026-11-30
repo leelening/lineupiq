@@ -79,7 +79,7 @@ Prints all NBA draft groups with their GameTypeId and game count.
 
 ## Website
 
-The site solves **every single-game NBA Showdown** plus the **main (largest) Classic slate**, live in the visitor's browser. In-Game Showdowns that repeat a game already covered are skipped, and a slate that fails to solve does not block the others. See [Website (GitHub Pages)](#website-github-pages) for how it is built.
+The site solves **every single-game NBA Showdown** plus **each day's main (largest) Classic slate**, live in the visitor's browser. Each slate shows when it locks; locked slates collapse to the bottom. An In-Game Showdown is shown only once its game's pre-game Showdown has locked (it is then the only open contest for that game), and a slate that fails to solve does not block the others. See [Website (GitHub Pages)](#website-github-pages) for how it is built.
 
 ## Contest Modes
 
@@ -128,8 +128,8 @@ Today's optimal lineup is published at **https://leelening.github.io/lineupiq/**
 
 Lineups are solved **in the visitor's browser**. Since 2026-10-30 DraftKings answers 403 to player (draftables) requests from GitHub Actions, but its draftables API allows cross-origin reads from browsers, while the lobby still works from Actions. So the work is split:
 
-- **GitHub Actions** (`.github/workflows/pages.yml`) runs `site/build.py` twice a day (10:00 and 17:00 ET), on every push to `main`, and on demand via *Actions → Build & deploy LineupIQ site → Run workflow* (optionally with a mode / draft group). It fills in actual FPPG for pending past lineups (`--review`, using final ESPN box scores with an NBA Stats fallback), commits `history.csv` back to `main` if it changed, reads the DraftKings lobby, and deploys `site/index.html` and `site/optimizer.js` with `data/slates.json` (today's slates) and `data/history.json` (the **History** tab). If the lobby cannot be read, the site still deploys and the run then fails so it gets noticed.
-- **The page** fetches each slate's players straight from DraftKings and solves it with `site/optimizer.js` (a port of `main.py`'s models) and [HiGHS](https://highs.dev/) loaded from jsDelivr. The lineups reflect injury status at the moment the page is opened.
+- **GitHub Actions** (`.github/workflows/pages.yml`) runs `site/build.py` hourly from about 7 am to 11 pm ET, on every push to `main`, and on demand via *Actions → Build & deploy LineupIQ site → Run workflow* (optionally with a mode / draft group). It fills in actual FPPG for pending past lineups (`--review`, using final ESPN box scores with an NBA Stats fallback), commits `history.csv` back to `main` if it changed, reads the DraftKings lobby, and deploys `site/index.html` and `site/optimizer.js` with `data/slates.json` (the open slates, with start times) and `data/history.json` (the **History** tab). The [HiGHS](https://highs.dev/) solver is copied from the npm package (pinned in `package-lock.json`) into the site's `vendor/`, so the page loads nothing from third-party CDNs. If the lobby cannot be read, the site still deploys and the run then fails so it gets noticed.
+- **The page** fetches each slate's players straight from DraftKings (with timeouts) and solves it with `site/optimizer.js`, a port of `main.py`'s models. Each slate's card fills in as soon as it is solved, and the lineups reflect injury status at the moment the page is opened.
 
 New lineups are no longer recorded server-side, so the History tab only grows when you save lineups yourself with the CLI. The page footer shows the optimizer version, derived from git as `<pyproject version>.<commits touching main.py or site/optimizer.js>+<sha>`.
 
@@ -138,7 +138,9 @@ One-time setup: in the repo go to **Settings → Pages** and set *Source* to **G
 To preview locally (open it in a regular browser; DraftKings blocks headless ones):
 
 ```bash
-uv run site/build.py --out _site && cp site/index.html site/optimizer.js _site/ && python -m http.server -d _site 8000
+npm ci && uv run site/build.py --out _site && mkdir -p _site/vendor \
+  && cp node_modules/highs/build/highs.mjs node_modules/highs/build/highs.wasm _site/vendor/ \
+  && cp site/index.html site/optimizer.js _site/ && python -m http.server -d _site 8000
 ```
 
 Tests: `uv run python -m unittest discover -s tests` (Python) and `npm ci && npm test` (browser optimizer).

@@ -181,6 +181,16 @@ class AllSlatesTests(unittest.TestCase):
         self.assertEqual(first['start_time'], '2026-12-02T04:00:00Z')
         self.assertEqual(first['lobby_url'], 'https://www.draftkings.com/lobby#/NBA/10')
         self.assertIsNone(data['slates'][1]['start_time'])
+        self.assertEqual([s['in_game'] for s in data['slates']], [False, False, True, False])
+
+    def test_main_classic_slate_of_each_day(self):
+        # The lobby lists today's and tomorrow's slates; tomorrow's main slate
+        # being bigger must not hide today's.
+        groups = [dict(DraftGroupId=30, GameTypeId=70, GameCount=6, StartDateEst='2026-12-01T19:00:00.0000000'),
+                  dict(DraftGroupId=31, GameTypeId=70, GameCount=3, StartDateEst='2026-12-01T22:00:00.0000000'),
+                  dict(DraftGroupId=40, GameTypeId=70, GameCount=9, StartDateEst='2026-12-02T19:00:00.0000000')]
+        lobby = {'DraftGroups': [g | {'Sport': 'NBA'} for g in groups], 'Contests': []}
+        self.assertEqual([dg['DraftGroupId'] for _, dg in liq._slates_to_solve(lobby, 'Classic')], [30, 40])
 
     def test_no_slates_is_no_games(self):
         with patch.object(liq, '_api_get', return_value={'DraftGroups': [], 'Contests': []}):

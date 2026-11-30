@@ -280,7 +280,8 @@ def _slates_to_solve(data, mode=None):
 
     Captain: every single-game Showdown (pre-game types first, so they win when
     the caller drops a later group covering the same game). Classic: the
-    largest slate only.
+    largest slate of each day (ET), since the lobby lists today's and
+    tomorrow's and tomorrow's main slate can be the larger one.
     """
     slates = []
     if mode in (None, "Captain"):
@@ -293,10 +294,12 @@ def _slates_to_solve(data, mode=None):
         ))
         slates += [("Captain", dg) for dg in showdowns]
     if mode in (None, "Classic"):
-        classic = sorted(
-            _groups_for_mode(data, "Classic"), key=lambda dg: -dg.get("GameCount", 0)
-        )
-        slates += [("Classic", dg) for dg in classic[:1]]
+        main_slate = {}  # ET date -> largest Classic group (first one wins ties)
+        for dg in _groups_for_mode(data, "Classic"):
+            day = (dg.get("StartDateEst") or "")[:10]
+            if day not in main_slate or dg.get("GameCount", 0) > main_slate[day].get("GameCount", 0):
+                main_slate[day] = dg
+        slates += [("Classic", main_slate[day]) for day in sorted(main_slate)]
     return slates
 
 
