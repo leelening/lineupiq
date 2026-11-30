@@ -56,6 +56,10 @@ function competitionDates(data) {
 
 const toNumber = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
+// A draftable's game id: DraftKings nests it as p.competition.competitionId;
+// a top-level competitionId is accepted as a fallback.
+const competitionId = p => p.competition?.competitionId ?? p.competitionId ?? null;
+
 function extractFppg(attrs, fppgId) {
   if (fppgId != null) {
     const a = attrs.find(a => a.id === fppgId);
@@ -95,8 +99,8 @@ export function parsePlayers(data, mode) {
       rosterPosition: minSalary.size && salary > (minSalary.get(name) ?? salary) ? "CPT" : "UTIL",
       team: p.teamAbbreviation ?? "",
       status: p.status ?? "None",
-      gameDate: compDates.get(p.competitionId) ?? fallback,
-      gameId: p.competitionId ?? null,
+      gameDate: compDates.get(competitionId(p)) ?? fallback,
+      gameId: competitionId(p),
     };
   });
   const players = all.filter(p => !EXCLUDED_STATUSES.has(p.status));
@@ -104,11 +108,13 @@ export function parsePlayers(data, mode) {
     .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
     .map(p => `  Excluding ${p.name} (${p.status})`);
   log.push(`Loaded ${players.length} player entries (${all.length - players.length} excluded as OUT/Q).`);
-  return { players, gameDate: fallback, log };
+  return { players, gameDate: fallback, log, competitions: data.competitions || [] };
 }
 
-/** 'NYK @ LAC' for one game, 'ATL, BOS, ...' otherwise. */
-function teamsLabel(players) {
+/** The game's own name for a single game ('LAL @ HOU', away @ home), else 'ATL, BOS, ...'. */
+function teamsLabel(players, competitions = []) {
+  const names = competitions.map(c => c.name).filter(Boolean);
+  if (names.length === 1 && names[0].includes(" @ ")) return names[0];
   const abbrevs = [...new Set(players.map(p => p.team).filter(Boolean))].sort();
   if (!abbrevs.length) return null;
   return abbrevs.length === 2 ? `${abbrevs[0]} @ ${abbrevs[1]}` : abbrevs.join(", ");
@@ -232,7 +238,7 @@ function sameGame(a, b) {
 
 /** The page's entry for one solved slate (rendered by slateCard in index.html). */
 function solveSlate(highs, slate, prepared) {
-  const { players, gameDate, log } = prepared;
+  const { players, gameDate, log, competitions } = prepared;
   const lineup = slate.mode === "Captain" ? captainLineup(highs, players) : classicLineup(highs, players);
   return {
     status: "ok",
@@ -241,7 +247,7 @@ function solveSlate(highs, slate, prepared) {
     draft_group: slate.draft_group,
     slate: slate.slate,
     game_count: slate.game_count,
-    teams: teamsLabel(players),
+    teams: teamsLabel(players, competitions),
     lobby_url: slate.lobby_url,
     salary_cap: SALARY_CAP,
     total_salary: lineup.reduce((t, p) => t + p.salary, 0),

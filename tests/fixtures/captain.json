@@ -1,610 +1,1255 @@
 {
- "draftStats": [
+ "draftables": [
   {
-   "id": 219,
-   "abbr": "FPPG",
-   "name": "Fantasy Points Per Game"
+   "draftableId": 1204,
+   "displayName": "BOS 0",
+   "playerId": 1203,
+   "position": "G",
+   "rosterSlotId": 400,
+   "salary": 11400,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "BOS",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "70.6",
+     "sortValue": "70.6"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1205,
+   "displayName": "BOS 0",
+   "playerId": 1203,
+   "position": "G",
+   "rosterSlotId": 401,
+   "salary": 7600,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "BOS",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "70.6",
+     "sortValue": "70.6"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1207,
+   "displayName": "BOS 1",
+   "playerId": 1206,
+   "position": "G",
+   "rosterSlotId": 400,
+   "salary": 17700,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "BOS",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "94.2",
+     "sortValue": "94.2"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1208,
+   "displayName": "BOS 1",
+   "playerId": 1206,
+   "position": "G",
+   "rosterSlotId": 401,
+   "salary": 11800,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "BOS",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "94.2",
+     "sortValue": "94.2"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1210,
+   "displayName": "BOS 2",
+   "playerId": 1209,
+   "position": "G",
+   "rosterSlotId": 400,
+   "salary": 12600,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "BOS",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "77.8",
+     "sortValue": "77.8"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1211,
+   "displayName": "BOS 2",
+   "playerId": 1209,
+   "position": "G",
+   "rosterSlotId": 401,
+   "salary": 8400,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "BOS",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "77.8",
+     "sortValue": "77.8"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1213,
+   "displayName": "BOS 3",
+   "playerId": 1212,
+   "position": "G",
+   "rosterSlotId": 400,
+   "salary": 6600,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "BOS",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "31.2",
+     "sortValue": "31.2"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1214,
+   "displayName": "BOS 3",
+   "playerId": 1212,
+   "position": "G",
+   "rosterSlotId": 401,
+   "salary": 4400,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "BOS",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "31.2",
+     "sortValue": "31.2"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1216,
+   "displayName": "BOS 4",
+   "playerId": 1215,
+   "position": "G",
+   "rosterSlotId": 400,
+   "salary": 12600,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "BOS",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "67.4",
+     "sortValue": "67.4"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1217,
+   "displayName": "BOS 4",
+   "playerId": 1215,
+   "position": "G",
+   "rosterSlotId": 401,
+   "salary": 8400,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "BOS",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "67.4",
+     "sortValue": "67.4"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1219,
+   "displayName": "BOS 5",
+   "playerId": 1218,
+   "position": "G",
+   "rosterSlotId": 400,
+   "salary": 14700,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "BOS",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "88.6",
+     "sortValue": "88.6"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1220,
+   "displayName": "BOS 5",
+   "playerId": 1218,
+   "position": "G",
+   "rosterSlotId": 401,
+   "salary": 9800,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "BOS",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "88.6",
+     "sortValue": "88.6"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1222,
+   "displayName": "BOS 6",
+   "playerId": 1221,
+   "position": "G",
+   "rosterSlotId": 400,
+   "salary": 4800,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "BOS",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "25.4",
+     "sortValue": "25.4"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1223,
+   "displayName": "BOS 6",
+   "playerId": 1221,
+   "position": "G",
+   "rosterSlotId": 401,
+   "salary": 3200,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "BOS",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "25.4",
+     "sortValue": "25.4"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1225,
+   "displayName": "BOS 7",
+   "playerId": 1224,
+   "position": "G",
+   "rosterSlotId": 400,
+   "salary": 5700,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "BOS",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "25.8",
+     "sortValue": "25.8"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1226,
+   "displayName": "BOS 7",
+   "playerId": 1224,
+   "position": "G",
+   "rosterSlotId": 401,
+   "salary": 3800,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "BOS",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "25.8",
+     "sortValue": "25.8"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1228,
+   "displayName": "BOS 8",
+   "playerId": 1227,
+   "position": "G",
+   "rosterSlotId": 400,
+   "salary": 16200,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "BOS",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "92.2",
+     "sortValue": "92.2"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1229,
+   "displayName": "BOS 8",
+   "playerId": 1227,
+   "position": "G",
+   "rosterSlotId": 401,
+   "salary": 10800,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "BOS",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "92.2",
+     "sortValue": "92.2"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1231,
+   "displayName": "BOS 9",
+   "playerId": 1230,
+   "position": "G",
+   "rosterSlotId": 400,
+   "salary": 14400,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "BOS",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "92.8",
+     "sortValue": "92.8"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1232,
+   "displayName": "BOS 9",
+   "playerId": 1230,
+   "position": "G",
+   "rosterSlotId": 401,
+   "salary": 9600,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "BOS",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "92.8",
+     "sortValue": "92.8"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1234,
+   "displayName": "DET 0",
+   "playerId": 1233,
+   "position": "G",
+   "rosterSlotId": 400,
+   "salary": 11400,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "DET",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "36.4",
+     "sortValue": "36.4"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1235,
+   "displayName": "DET 0",
+   "playerId": 1233,
+   "position": "G",
+   "rosterSlotId": 401,
+   "salary": 7600,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "DET",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "36.4",
+     "sortValue": "36.4"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1237,
+   "displayName": "DET 1",
+   "playerId": 1236,
+   "position": "G",
+   "rosterSlotId": 400,
+   "salary": 14700,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "DET",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "46.8",
+     "sortValue": "46.8"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1238,
+   "displayName": "DET 1",
+   "playerId": 1236,
+   "position": "G",
+   "rosterSlotId": 401,
+   "salary": 9800,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "DET",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "46.8",
+     "sortValue": "46.8"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1240,
+   "displayName": "DET 2",
+   "playerId": 1239,
+   "position": "G",
+   "rosterSlotId": 400,
+   "salary": 14700,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "DET",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "35.6",
+     "sortValue": "35.6"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1241,
+   "displayName": "DET 2",
+   "playerId": 1239,
+   "position": "G",
+   "rosterSlotId": 401,
+   "salary": 9800,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "DET",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "35.6",
+     "sortValue": "35.6"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1243,
+   "displayName": "DET 3",
+   "playerId": 1242,
+   "position": "G",
+   "rosterSlotId": 400,
+   "salary": 12900,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "DET",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "32.0",
+     "sortValue": "32.0"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1244,
+   "displayName": "DET 3",
+   "playerId": 1242,
+   "position": "G",
+   "rosterSlotId": 401,
+   "salary": 8600,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "DET",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "32.0",
+     "sortValue": "32.0"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1246,
+   "displayName": "DET 4",
+   "playerId": 1245,
+   "position": "G",
+   "rosterSlotId": 400,
+   "salary": 3600,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "DET",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "9.4",
+     "sortValue": "9.4"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1247,
+   "displayName": "DET 4",
+   "playerId": 1245,
+   "position": "G",
+   "rosterSlotId": 401,
+   "salary": 2400,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "DET",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "9.4",
+     "sortValue": "9.4"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1249,
+   "displayName": "DET 5",
+   "playerId": 1248,
+   "position": "G",
+   "rosterSlotId": 400,
+   "salary": 7500,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "DET",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "23.4",
+     "sortValue": "23.4"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1250,
+   "displayName": "DET 5",
+   "playerId": 1248,
+   "position": "G",
+   "rosterSlotId": 401,
+   "salary": 5000,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "DET",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "23.4",
+     "sortValue": "23.4"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1252,
+   "displayName": "DET 6",
+   "playerId": 1251,
+   "position": "G",
+   "rosterSlotId": 400,
+   "salary": 17700,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "DET",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "52.4",
+     "sortValue": "52.4"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1253,
+   "displayName": "DET 6",
+   "playerId": 1251,
+   "position": "G",
+   "rosterSlotId": 401,
+   "salary": 11800,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "DET",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "52.4",
+     "sortValue": "52.4"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1255,
+   "displayName": "DET 7",
+   "playerId": 1254,
+   "position": "G",
+   "rosterSlotId": 400,
+   "salary": 11400,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "DET",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "35.4",
+     "sortValue": "35.4"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1256,
+   "displayName": "DET 7",
+   "playerId": 1254,
+   "position": "G",
+   "rosterSlotId": 401,
+   "salary": 7600,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "DET",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "35.4",
+     "sortValue": "35.4"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1258,
+   "displayName": "DET 8",
+   "playerId": 1257,
+   "position": "G",
+   "rosterSlotId": 400,
+   "salary": 6600,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "DET",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "20.0",
+     "sortValue": "20.0"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1259,
+   "displayName": "DET 8",
+   "playerId": 1257,
+   "position": "G",
+   "rosterSlotId": 401,
+   "salary": 4400,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "DET",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "20.0",
+     "sortValue": "20.0"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1261,
+   "displayName": "DET 9",
+   "playerId": 1260,
+   "position": "G",
+   "rosterSlotId": 400,
+   "salary": 15000,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "DET",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "41.2",
+     "sortValue": "41.2"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1262,
+   "displayName": "DET 9",
+   "playerId": 1260,
+   "position": "G",
+   "rosterSlotId": 401,
+   "salary": 10000,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "DET",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "41.2",
+     "sortValue": "41.2"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1264,
+   "displayName": "Star Out",
+   "playerId": 1263,
+   "position": "F",
+   "rosterSlotId": 400,
+   "salary": 4500,
+   "status": "OUT",
+   "isDisabled": false,
+   "teamAbbreviation": "DET",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "80.0",
+     "sortValue": "80.0"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1265,
+   "displayName": "Star Out",
+   "playerId": 1263,
+   "position": "F",
+   "rosterSlotId": 401,
+   "salary": 3000,
+   "status": "OUT",
+   "isDisabled": false,
+   "teamAbbreviation": "DET",
+   "competition": {
+    "competitionId": 1,
+    "name": "DET @ BOS",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "80.0",
+     "sortValue": "80.0"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
   }
  ],
  "competitions": [
   {
    "competitionId": 1,
-   "startTime": "2026-01-16T00:00:00.0000000Z"
+   "name": "DET @ BOS",
+   "startTime": "2026-01-16T00:00:00.0000000Z",
+   "competitionState": "Upcoming"
   }
  ],
- "draftables": [
+ "draftStats": [
   {
-   "displayName": "BOS 0",
-   "position": "G",
-   "salary": 11400,
-   "teamAbbreviation": "BOS",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "70.6"
-    }
-   ]
+   "id": 219,
+   "abbr": "FPPG",
+   "name": "Fantasy Points Per Game"
   },
   {
-   "displayName": "BOS 0",
-   "position": "G",
-   "salary": 7600,
-   "teamAbbreviation": "BOS",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "70.6"
-    }
-   ]
-  },
-  {
-   "displayName": "BOS 1",
-   "position": "G",
-   "salary": 17700,
-   "teamAbbreviation": "BOS",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "94.2"
-    }
-   ]
-  },
-  {
-   "displayName": "BOS 1",
-   "position": "G",
-   "salary": 11800,
-   "teamAbbreviation": "BOS",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "94.2"
-    }
-   ]
-  },
-  {
-   "displayName": "BOS 2",
-   "position": "G",
-   "salary": 12600,
-   "teamAbbreviation": "BOS",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "77.8"
-    }
-   ]
-  },
-  {
-   "displayName": "BOS 2",
-   "position": "G",
-   "salary": 8400,
-   "teamAbbreviation": "BOS",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "77.8"
-    }
-   ]
-  },
-  {
-   "displayName": "BOS 3",
-   "position": "G",
-   "salary": 6600,
-   "teamAbbreviation": "BOS",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "31.2"
-    }
-   ]
-  },
-  {
-   "displayName": "BOS 3",
-   "position": "G",
-   "salary": 4400,
-   "teamAbbreviation": "BOS",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "31.2"
-    }
-   ]
-  },
-  {
-   "displayName": "BOS 4",
-   "position": "G",
-   "salary": 12600,
-   "teamAbbreviation": "BOS",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "67.4"
-    }
-   ]
-  },
-  {
-   "displayName": "BOS 4",
-   "position": "G",
-   "salary": 8400,
-   "teamAbbreviation": "BOS",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "67.4"
-    }
-   ]
-  },
-  {
-   "displayName": "BOS 5",
-   "position": "G",
-   "salary": 14700,
-   "teamAbbreviation": "BOS",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "88.6"
-    }
-   ]
-  },
-  {
-   "displayName": "BOS 5",
-   "position": "G",
-   "salary": 9800,
-   "teamAbbreviation": "BOS",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "88.6"
-    }
-   ]
-  },
-  {
-   "displayName": "BOS 6",
-   "position": "G",
-   "salary": 4800,
-   "teamAbbreviation": "BOS",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "25.4"
-    }
-   ]
-  },
-  {
-   "displayName": "BOS 6",
-   "position": "G",
-   "salary": 3200,
-   "teamAbbreviation": "BOS",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "25.4"
-    }
-   ]
-  },
-  {
-   "displayName": "BOS 7",
-   "position": "G",
-   "salary": 5700,
-   "teamAbbreviation": "BOS",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "25.8"
-    }
-   ]
-  },
-  {
-   "displayName": "BOS 7",
-   "position": "G",
-   "salary": 3800,
-   "teamAbbreviation": "BOS",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "25.8"
-    }
-   ]
-  },
-  {
-   "displayName": "BOS 8",
-   "position": "G",
-   "salary": 16200,
-   "teamAbbreviation": "BOS",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "92.2"
-    }
-   ]
-  },
-  {
-   "displayName": "BOS 8",
-   "position": "G",
-   "salary": 10800,
-   "teamAbbreviation": "BOS",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "92.2"
-    }
-   ]
-  },
-  {
-   "displayName": "BOS 9",
-   "position": "G",
-   "salary": 14400,
-   "teamAbbreviation": "BOS",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "92.8"
-    }
-   ]
-  },
-  {
-   "displayName": "BOS 9",
-   "position": "G",
-   "salary": 9600,
-   "teamAbbreviation": "BOS",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "92.8"
-    }
-   ]
-  },
-  {
-   "displayName": "DET 0",
-   "position": "G",
-   "salary": 11400,
-   "teamAbbreviation": "DET",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "36.4"
-    }
-   ]
-  },
-  {
-   "displayName": "DET 0",
-   "position": "G",
-   "salary": 7600,
-   "teamAbbreviation": "DET",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "36.4"
-    }
-   ]
-  },
-  {
-   "displayName": "DET 1",
-   "position": "G",
-   "salary": 14700,
-   "teamAbbreviation": "DET",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "46.8"
-    }
-   ]
-  },
-  {
-   "displayName": "DET 1",
-   "position": "G",
-   "salary": 9800,
-   "teamAbbreviation": "DET",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "46.8"
-    }
-   ]
-  },
-  {
-   "displayName": "DET 2",
-   "position": "G",
-   "salary": 14700,
-   "teamAbbreviation": "DET",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "35.6"
-    }
-   ]
-  },
-  {
-   "displayName": "DET 2",
-   "position": "G",
-   "salary": 9800,
-   "teamAbbreviation": "DET",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "35.6"
-    }
-   ]
-  },
-  {
-   "displayName": "DET 3",
-   "position": "G",
-   "salary": 12900,
-   "teamAbbreviation": "DET",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "32.0"
-    }
-   ]
-  },
-  {
-   "displayName": "DET 3",
-   "position": "G",
-   "salary": 8600,
-   "teamAbbreviation": "DET",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "32.0"
-    }
-   ]
-  },
-  {
-   "displayName": "DET 4",
-   "position": "G",
-   "salary": 3600,
-   "teamAbbreviation": "DET",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "9.4"
-    }
-   ]
-  },
-  {
-   "displayName": "DET 4",
-   "position": "G",
-   "salary": 2400,
-   "teamAbbreviation": "DET",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "9.4"
-    }
-   ]
-  },
-  {
-   "displayName": "DET 5",
-   "position": "G",
-   "salary": 7500,
-   "teamAbbreviation": "DET",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "23.4"
-    }
-   ]
-  },
-  {
-   "displayName": "DET 5",
-   "position": "G",
-   "salary": 5000,
-   "teamAbbreviation": "DET",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "23.4"
-    }
-   ]
-  },
-  {
-   "displayName": "DET 6",
-   "position": "G",
-   "salary": 17700,
-   "teamAbbreviation": "DET",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "52.4"
-    }
-   ]
-  },
-  {
-   "displayName": "DET 6",
-   "position": "G",
-   "salary": 11800,
-   "teamAbbreviation": "DET",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "52.4"
-    }
-   ]
-  },
-  {
-   "displayName": "DET 7",
-   "position": "G",
-   "salary": 11400,
-   "teamAbbreviation": "DET",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "35.4"
-    }
-   ]
-  },
-  {
-   "displayName": "DET 7",
-   "position": "G",
-   "salary": 7600,
-   "teamAbbreviation": "DET",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "35.4"
-    }
-   ]
-  },
-  {
-   "displayName": "DET 8",
-   "position": "G",
-   "salary": 6600,
-   "teamAbbreviation": "DET",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "20.0"
-    }
-   ]
-  },
-  {
-   "displayName": "DET 8",
-   "position": "G",
-   "salary": 4400,
-   "teamAbbreviation": "DET",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "20.0"
-    }
-   ]
-  },
-  {
-   "displayName": "DET 9",
-   "position": "G",
-   "salary": 15000,
-   "teamAbbreviation": "DET",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "41.2"
-    }
-   ]
-  },
-  {
-   "displayName": "DET 9",
-   "position": "G",
-   "salary": 10000,
-   "teamAbbreviation": "DET",
-   "status": "None",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "41.2"
-    }
-   ]
-  },
-  {
-   "displayName": "Star Out",
-   "position": "F",
-   "salary": 4500,
-   "teamAbbreviation": "DET",
-   "status": "OUT",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "80.0"
-    }
-   ]
-  },
-  {
-   "displayName": "Star Out",
-   "position": "F",
-   "salary": 3000,
-   "teamAbbreviation": "DET",
-   "status": "OUT",
-   "competitionId": 1,
-   "draftStatAttributes": [
-    {
-     "id": 219,
-     "value": "80.0"
-    }
-   ]
+   "id": -2,
+   "abbr": "OPRK",
+   "name": "Opponent Rank"
   }
  ],
  "expected": {
   "mode": "Captain",
   "total_projected_fppg": 441.9,
-  "players": 6
+  "players": [
+   "BOS 0",
+   "BOS 2",
+   "BOS 4",
+   "BOS 5",
+   "BOS 9",
+   "DET 4"
+  ],
+  "teams": "DET @ BOS"
  }
 }

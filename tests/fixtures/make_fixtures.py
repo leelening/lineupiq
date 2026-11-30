@@ -1,14 +1,19 @@
 """Generate the synthetic draftables fixtures shared by the Python and JS tests.
 
-The expected totals are what main.py's models produce, so tests/test_history.py
-(Python) and tests/optimizer.test.js (site/optimizer.js) both pin the same
-numbers. Run from the repo root after changing either model:
+The fixtures follow DraftKings' real draftables shape: each entry nests its game
+under "competition", carries FPPG and OPRK stat attributes, and Classic lists a
+player once per eligible roster slot (entries differ only in draftableId and
+rosterSlotId). The expected lineups are what main.py's models produce, so
+tests/test_history.py (Python) and tests/optimizer.test.js (site/optimizer.js)
+both pin the same players and totals. Run from the repo root after changing
+either model:
 
     uv run python tests/fixtures/make_fixtures.py
 """
 
 import contextlib
 import io
+import itertools
 import json
 import random
 import sys
@@ -18,22 +23,42 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 import main as liq  # noqa: E402
 
-FPPG_ID = 219
+FPPG_ID, OPRK_ID = 219, -2
+_ids = itertools.count(1000)
 
 
-def player(name, position, salary, fppg, team, competition, status="None"):
+def competition(cid, away, home, start):
+    return {"competitionId": cid, "name": f"{away} @ {home}", "startTime": start,
+            "competitionState": "Upcoming"}
+
+
+def entry(name, player_id, position, salary, fppg, team, comp, status="None", slot=0):
     return {
-        "displayName": name, "position": position, "salary": salary,
-        "teamAbbreviation": team, "status": status, "competitionId": competition,
-        "draftStatAttributes": [{"id": FPPG_ID, "value": f"{fppg:.1f}"}],
+        "draftableId": next(_ids), "displayName": name, "playerId": player_id,
+        "position": position, "rosterSlotId": 400 + slot, "salary": salary,
+        "status": status, "isDisabled": False, "teamAbbreviation": team,
+        "competition": {k: comp[k] for k in ("competitionId", "name", "startTime")},
+        "draftStatAttributes": [
+            {"id": FPPG_ID, "value": f"{fppg:.1f}", "sortValue": f"{fppg:.1f}"},
+            {"id": OPRK_ID, "value": "16th", "sortValue": "16", "quality": "Medium"},
+        ],
     }
+
+
+def classic_entries(name, position, salary, fppg, team, comp, status="None"):
+    """One entry per Classic roster slot the player can fill, like DraftKings."""
+    slots = [s for s, allowed in liq.ROSTER_SLOTS.items()
+             if any(liq._has_position(position, pos) for pos in allowed)]
+    pid = next(_ids)
+    return [entry(name, pid, position, salary, fppg, team, comp, status, k) for k in range(len(slots))]
 
 
 def draftables(players, competitions):
     return {
-        "draftStats": [{"id": FPPG_ID, "abbr": "FPPG", "name": "Fantasy Points Per Game"}],
-        "competitions": competitions,
         "draftables": players,
+        "competitions": competitions,
+        "draftStats": [{"id": FPPG_ID, "abbr": "FPPG", "name": "Fantasy Points Per Game"},
+                       {"id": OPRK_ID, "abbr": "OPRK", "name": "Opponent Rank"}],
     }
 
 
@@ -41,41 +66,46 @@ def classic():
     """3 games; game 1 is so much better per dollar that, without the 2-game
     rule, all 8 picks would come from it."""
     rng = random.Random(7)
-    games = [(1, "BOS", "DET", "2026-01-16T00:00:00.0000000Z"),
-             (2, "NYK", "PHI", "2026-01-16T00:30:00.0000000Z"),
-             (3, "LAL", "GSW", "2026-01-16T03:00:00.0000000Z")]
+    games = [competition(1, "BOS", "DET", "2026-01-16T00:00:00.0000000Z"),
+             competition(2, "NYK", "PHI", "2026-01-16T00:30:00.0000000Z"),
+             competition(3, "LAL", "GSW", "2026-01-16T03:00:00.0000000Z")]
     positions = ["PG", "SG", "SF", "PF", "C", "PG/SG", "SF/PF", "C"]
     players = []
-    for comp, *teams, _ in games:
-        for team in teams:
+    for comp in games:
+        for team in comp["name"].split(" @ "):
             for k, pos in enumerate(positions):
                 salary = rng.randrange(3000, 11001, 100)
-                fppg = salary / 1000 * 4.6 * rng.uniform(0.8, 1.2) * (2.0 if comp == 1 else 1.0)
-                players.append(player(f"{team} {pos} {k}", pos, salary, round(fppg, 1), team, comp))
+                boost = 2.0 if comp["competitionId"] == 1 else 1.0
+                fppg = round(salary / 1000 * 4.6 * rng.uniform(0.8, 1.2) * boost, 1)
+                players += classic_entries(f"{team} {pos} {k}", pos, salary, fppg, team, comp)
     players += [
         # Cheap stars who must be left out (OUT / questionable).
-        player("Star Out", "PG", 3000, 90.0, "NYK", 2, status="OUT"),
-        player("Star Questionable", "C", 3000, 90.0, "LAL", 3, status="Q"),
+        *classic_entries("Star Out", "PG", 3000, 90.0, "NYK", games[1], status="OUT"),
+        *classic_entries("Star Questionable", "C", 3000, 90.0, "LAL", games[2], status="Q"),
         # Same name again: only the first entry counts.
-        player("NYK PG 0", "PG", 3000, 95.0, "NYK", 2),
+        *classic_entries("NYK PG 0", "PG", 3000, 95.0, "NYK", games[1]),
     ]
-    return draftables(players, [{"competitionId": c, "startTime": t} for c, *_, t in games])
+    return draftables(players, games)
 
 
 def captain():
-    """One game; BOS is so much better that, without the 2-team rule, all six
-    picks would be BOS. Each player is listed as CPT (1.5x salary) and UTIL."""
+    """One game, DET at BOS (so the label is not alphabetical). BOS is so much
+    better that, without the 2-team rule, all six picks would be BOS. Each
+    player is listed as CPT (1.5x salary) and UTIL."""
     rng = random.Random(11)
+    game = competition(1, "DET", "BOS", "2026-01-16T00:00:00.0000000Z")
     players = []
     for team in ("BOS", "DET"):
         for k in range(10):
             salary = rng.randrange(2000, 12001, 200)
             # Multiples of 0.2, so 1.5x Captain points stay at one decimal.
             fppg = round(salary / 1000 * 4.5 * rng.uniform(0.8, 1.2) * (1.8 if team == "BOS" else 1.0) / 0.2) * 0.2
-            for sal in (int(salary * 1.5), salary):
-                players.append(player(f"{team} {k}", "G", sal, fppg, team, 1))
-    players += [player("Star Out", "F", s, 80.0, "DET", 1, status="OUT") for s in (4500, 3000)]
-    return draftables(players, [{"competitionId": 1, "startTime": "2026-01-16T00:00:00.0000000Z"}])
+            pid = next(_ids)
+            for slot, sal in enumerate((int(salary * 1.5), salary)):
+                players.append(entry(f"{team} {k}", pid, "G", sal, fppg, team, game, slot=slot))
+    pid = next(_ids)
+    players += [entry("Star Out", pid, "F", s, 80.0, "DET", game, "OUT", slot) for slot, s in enumerate((4500, 3000))]
+    return draftables(players, [game])
 
 
 def solve(data, mode):
@@ -84,19 +114,23 @@ def solve(data, mode):
     with contextlib.redirect_stdout(io.StringIO()):
         df = liq._to_dataframe(data["draftables"], fppg_id, mode, comp_dates, game_date)
         lineup = liq.MODES[mode](df)
-    return lineup
+    return df, lineup
 
 
 def main():
     for name, mode, data in (("classic", "Classic", classic()), ("captain", "Captain", captain())):
-        lineup = solve(data, mode)
+        df, lineup = solve(data, mode)
+        game_of = dict(zip(df["Name"], df["GameId"]))
+        games = sorted({game_of[p["name"]] for p in lineup})
         data["expected"] = {
             "mode": mode,
             "total_projected_fppg": round(sum(p["projected_fppg"] for p in lineup), 1),
-            "players": len(lineup),
+            "players": sorted(p["name"] for p in lineup),
+            "teams": liq._teams_from_draftables(data["draftables"], data["competitions"]),
         }
         (HERE / f"{name}.json").write_text(json.dumps(data, indent=1) + "\n")
-        print(f"{name}: {data['expected']} {[p['name'] for p in lineup]}")
+        print(f"{name}: total {data['expected']['total_projected_fppg']}, games {games}, "
+              f"teams {data['expected']['teams']!r}, players {data['expected']['players']}")
 
 
 if __name__ == "__main__":

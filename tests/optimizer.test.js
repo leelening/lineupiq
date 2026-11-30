@@ -23,6 +23,7 @@ test("Classic lineup matches main.py and obeys the roster rules", () => {
   const lineup = classicLineup(highs, players);
 
   assert.equal(total(lineup), data.expected.total_projected_fppg);
+  assert.deepEqual(lineup.map(p => p.name).sort(), data.expected.players);
   assert.deepEqual(lineup.map(p => p.role), Object.keys(ROSTER_SLOTS));
   const byName = new Map(players.map(p => [p.name, p]).reverse()); // first entry wins
   for (const p of lineup) {
@@ -41,6 +42,7 @@ test("Captain lineup matches main.py and obeys the Showdown rules", () => {
   const lineup = captainLineup(highs, players);
 
   assert.equal(total(lineup), data.expected.total_projected_fppg);
+  assert.deepEqual(lineup.map(p => p.name).sort(), data.expected.players);
   assert.deepEqual(lineup.map(p => p.role), ["Captain", "Util", "Util", "Util", "Util", "Util"]);
   const util = new Map(players.filter(p => p.rosterPosition === "UTIL").map(p => [p.name, p]));
   const [cpt] = lineup;
@@ -88,8 +90,18 @@ test("a failing slate does not block the rest; Classic sorts after Showdowns", a
   assert.deepEqual(results.map(r => [r.draft_group, r.status]), [[2, "ok"], [1, "ok"], [3, "error"]]);
   assert.equal(results[2].message, "DraftKings returned HTTP 403");
   assert.equal(results[1].total_projected_fppg, data[1].expected.total_projected_fppg);
-  assert.equal(results[1].teams, "BOS, DET, GSW, LAL, NYK, PHI");
-  assert.equal(results[0].teams, "BOS @ DET");
+  assert.equal(results[1].teams, data[1].expected.teams);
+  assert.equal(results[0].teams, "DET @ BOS"); // the game's own name (away @ home), not sorted
+  assert.equal(results[0].teams, data[2].expected.teams);
+});
+
+test("the game id is read from DraftKings' nested competition (top level as a fallback)", () => {
+  const data = fixture("classic");
+  assert.ok(data.draftables.every(p => p.competition && !("competitionId" in p)), "fixture uses the real shape");
+  const nested = parsePlayers(data, "Classic").players;
+  assert.ok(nested.every(p => p.gameId != null));
+  const flat = { ...data, draftables: data.draftables.map(({ competition, ...p }) => ({ ...p, competitionId: competition.competitionId })) };
+  assert.deepEqual(parsePlayers(flat, "Classic").players.map(p => p.gameId), nested.map(p => p.gameId));
 });
 
 test("round1 matches Python's round(x, 1)", () => {

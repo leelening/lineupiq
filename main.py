@@ -153,8 +153,12 @@ def _draft_group_label(dg):
     return label
 
 
-def _teams_from_draftables(draftables):
-    """Build teams string from draftables (e.g. 'NYK @ LAC' or 'ATL, BOS, ...')."""
+def _teams_from_draftables(draftables, competitions=None):
+    """Build teams string from draftables: the game's own name for a single game
+    ('LAL @ HOU', away @ home), else 'ATL, BOS, ...'."""
+    names = [c.get("name") for c in competitions or [] if c.get("name")]
+    if len(names) == 1 and " @ " in names[0]:
+        return names[0]
     abbrevs = sorted({p.get("teamAbbreviation") or "" for p in draftables} - {""})
     if not abbrevs:
         return None
@@ -250,7 +254,9 @@ def _pick_draft_group(mode, lobby_data=None):
     draftables_data = None
     try:
         draftables_data = _api_get(DRAFTABLES_URL.format(group_id=best_id))
-        teams_str = _teams_from_draftables(draftables_data.get("draftables", []))
+        teams_str = _teams_from_draftables(
+            draftables_data.get("draftables", []), draftables_data.get("competitions")
+        )
     except Exception:
         teams_str = None
     teams_part = f" — {teams_str}" if teams_str else ""
@@ -345,6 +351,13 @@ def _extract_oprk(attrs):
     return OPRK_NEUTRAL
 
 
+def _competition_id(p):
+    """A draftable's game id. DraftKings nests it as p["competition"]["competitionId"];
+    a top-level "competitionId" is accepted as a fallback."""
+    cid = (p.get("competition") or {}).get("competitionId")
+    return cid if cid is not None else p.get("competitionId")
+
+
 def _to_dataframe(draftables, fppg_id, mode, comp_dates=None, fallback_date=None):
     """Convert raw draftables list to a DataFrame.
 
@@ -385,8 +398,8 @@ def _to_dataframe(draftables, fppg_id, mode, comp_dates=None, fallback_date=None
             ),
             "TeamAbbrev": p.get("teamAbbreviation", ""),
             "Status": p.get("status", "None"),
-            "GameDate": comp_dates.get(p.get("competitionId"), fallback_date),
-            "GameId": p.get("competitionId"),
+            "GameDate": comp_dates.get(_competition_id(p), fallback_date),
+            "GameId": _competition_id(p),
         }
         for p in draftables
     ]
@@ -1045,7 +1058,9 @@ def main():
             label = _draft_group_label(dg)
             try:
                 draftables = _api_get(DRAFTABLES_URL.format(group_id=dg_id))
-                teams = _teams_from_draftables(draftables.get("draftables", []))
+                teams = _teams_from_draftables(
+                    draftables.get("draftables", []), draftables.get("competitions")
+                )
             except Exception:
                 teams = None
             teams_part = f"  {teams}" if teams else ""

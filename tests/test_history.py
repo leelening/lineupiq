@@ -200,26 +200,48 @@ class AllSlatesTests(unittest.TestCase):
 
 
 class OptimizerFixtureTests(unittest.TestCase):
-    """main.py reproduces the totals that tests/optimizer.test.js pins the
-    browser optimizer (site/optimizer.js) to."""
+    """main.py reproduces the lineups that tests/optimizer.test.js pins the
+    browser optimizer (site/optimizer.js) to. The fixtures use DraftKings' real
+    draftables shape (game nested under "competition")."""
 
-    def check(self, name):
-        data = json.loads((Path(__file__).parent / 'fixtures' / f'{name}.json').read_text())
+    def load(self, name):
+        return json.loads((Path(__file__).parent / 'fixtures' / f'{name}.json').read_text())
+
+    def solve(self, data):
         mode = data['expected']['mode']
         comp_dates, game_date = liq._competition_date_map(data)
         fppg_id = liq._fppg_stat_id(data['draftStats'])
         with contextlib.redirect_stdout(io.StringIO()):
             df = liq._to_dataframe(data['draftables'], fppg_id, mode, comp_dates, game_date)
-            lineup = liq.MODES[mode](df)
+            return df, liq.MODES[mode](df)
+
+    def check(self, name):
+        data = self.load(name)
+        _, lineup = self.solve(data)
         self.assertEqual(round(sum(p['projected_fppg'] for p in lineup), 1),
                          data['expected']['total_projected_fppg'])
-        self.assertEqual(len(lineup), data['expected']['players'])
+        self.assertEqual(sorted(p['name'] for p in lineup), data['expected']['players'])
+        self.assertEqual(liq._teams_from_draftables(data['draftables'], data['competitions']),
+                         data['expected']['teams'])
 
     def test_classic_fixture(self):
         self.check('classic')
 
     def test_captain_fixture(self):
         self.check('captain')
+
+    def test_classic_lineup_spans_two_games(self):
+        # The game id is nested under "competition"; reading it from the top
+        # level left every GameId empty and silently dropped the 2-game rule.
+        df, lineup = self.solve(self.load('classic'))
+        self.assertTrue(df['GameId'].notna().all())
+        game_of = dict(zip(df['Name'], df['GameId']))
+        self.assertGreaterEqual(len({game_of[p['name']] for p in lineup}), liq.CLASSIC_MIN_GAMES)
+
+    def test_single_game_label_is_away_at_home(self):
+        data = self.load('captain')
+        self.assertEqual(liq._teams_from_draftables(data['draftables'], data['competitions']), 'DET @ BOS')
+        self.assertEqual(liq._teams_from_draftables(data['draftables']), 'BOS @ DET')  # no competitions: sorted
 
 
 if __name__ == '__main__':
