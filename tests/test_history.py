@@ -50,6 +50,46 @@ class HistoryTests(unittest.TestCase):
             df = self.review()
         self.assertEqual(list(df.actual_fppg), ['', '0.0'])
 
+    def box(self, scores, final_teams=(), games=()):
+        box = liq.BoxScores(scores)
+        box.final_teams, box.games = set(final_teams), [frozenset(g) for g in games]
+        return box
+
+    def test_punctuation_and_suffixes_do_not_block_a_match(self):
+        self.write([dict(name='PJ Washington', team='DAL'), dict(name='Jaren Jackson', team='MEM', draft_group='2')])
+        box = self.box({('P.J. Washington', 'DAL'): 31.0, ('Jaren Jackson Jr.', 'MEM'): 40.0})
+        with patch.object(liq, '_fetch_box_scores', return_value=box):
+            self.assertEqual(list(self.review().actual_fppg), ['31.0', '40.0'])
+
+    def test_player_missing_from_their_teams_full_box_score_did_not_play(self):
+        self.write([dict(role='Captain'), dict(name='Benchwarmer', draft_group='2', team='DAL')])
+        box = self.box({('Other', 'MIN'): 40.0}, final_teams={'MIN'})
+        with patch.object(liq, '_fetch_box_scores', return_value=box):
+            # MIN's complete final box score was read and Player is not in it: 0
+            # (x1.5 as Captain). DAL's was not, so Benchwarmer stays pending.
+            self.assertEqual(list(self.review().actual_fppg), ['0.0', ''])
+
+    def test_nickname_matches_the_only_teammate_with_that_last_name(self):
+        self.write([dict(name='Nic Claxton', team='BKN'), dict(name='EJ Harkless', team='DET', draft_group='2')])
+        box = self.box({('Nicolas Claxton', 'BKN'): 25.0, ('Cam Johnson', 'BKN'): 30.0,
+                        ('Elijah Harkless', 'DET'): 12.0}, final_teams={'BKN', 'DET'})
+        with patch.object(liq, '_fetch_box_scores', return_value=box):
+            self.assertEqual(list(self.review().actual_fppg), ['25.0', '12.0'])
+
+    def test_two_possible_teammates_stay_pending_instead_of_zero(self):
+        self.write([dict(name='Jalen Williams', team='OKC')])
+        box = self.box({('Jaylin Williams', 'OKC'): 9.0, ('Kenrich Williams', 'OKC'): 4.0}, final_teams={'OKC'})
+        with patch.object(liq, '_fetch_box_scores', return_value=box):
+            self.assertEqual(list(self.review().actual_fppg), [''])
+
+    def test_showdown_with_a_wrong_date_is_not_scored_from_another_game(self):
+        # POR at LAL was played the day before; on this date LAL played LAC.
+        self.write([dict(role='Captain', name='Luka Doncic', team='LAL'),
+                    dict(name='Deni Avdija', team='POR')])
+        box = self.box({('Luka Doncic', 'LAL'): 50.0}, final_teams={'LAL', 'LAC'}, games=[{'LAL', 'LAC'}])
+        with patch.object(liq, '_fetch_box_scores', return_value=box):
+            self.assertEqual(list(self.review().actual_fppg), ['', ''])
+
     def test_reviewed_lineup_is_not_overwritten(self):
         self.write([dict(actual_fppg='35.5')])
         before = self.history.read_bytes()
@@ -91,6 +131,20 @@ class SourceTests(unittest.TestCase):
         with patch.object(liq, '_api_get', side_effect=[board, self.summary()]):
             result = liq._fetch_espn_box_scores('2026-03-09', 'WNBA')
         self.assertEqual(result, {('Scorer', 'NYL'): 41.5, ('DNP', 'NYL'): 0})
+
+    def test_full_box_score_marks_team_final_and_maps_espn_codes(self):
+        athletes = [{'athlete': {'displayName': f'P{i}'}, 'stats': ['2', '0-1', '1', '0', '0', '0', '0']} for i in range(8)]
+        summary = {'header': {'competitions': [{'status': {'type': {'completed': True}}}]},
+                   'boxscore': {'players': [
+                       {'team': {'abbreviation': 'UTAH'}, 'statistics': [{'labels': ['PTS', '3PT', 'REB', 'AST', 'STL', 'BLK', 'TO'], 'athletes': athletes}]},
+                       {'team': {'abbreviation': 'WSH'}, 'statistics': [{'labels': ['PTS'], 'athletes': athletes[:3]}]}]}}
+        board = {'events': [{'id': '1', 'status': {'type': {'completed': True}},
+                             'competitions': [{'competitors': [{'team': {'abbreviation': 'UTAH'}}, {'team': {'abbreviation': 'WSH'}}]}]}]}
+        with patch.object(liq, '_api_get', side_effect=[board, summary]):
+            result = liq._fetch_espn_box_scores('2026-03-09', 'NBA')
+        self.assertEqual(result.final_teams, {'UTA'})  # WAS listed only 3 players
+        self.assertEqual(result.games, [frozenset({'UTA', 'WAS'})])
+        self.assertIn(('P0', 'UTA'), result)
 
     def test_live_games_are_never_recorded(self):
         board = {'events': [{'id': '1', 'status': {'type': {'completed': False}}}]}

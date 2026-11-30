@@ -695,7 +695,8 @@ def _dk_fantasy_points(pts, fg3m, reb, ast, stl, blk, tov):
     return fp
 
 
-# DraftKings uses non-standard team abbreviations in some cases.
+# DraftKings and ESPN use non-standard NBA team abbreviations in some cases;
+# both are mapped to one code.
 _DK_TO_NBA_TEAM = {
     "PHX": "PHX",
     "GS": "GSW",
@@ -704,11 +705,22 @@ _DK_TO_NBA_TEAM = {
     "NO": "NOP",
     "BKN": "BKN",
     "BK": "BKN",
+    "UTAH": "UTA",  # ESPN
+    "WSH": "WAS",   # ESPN
+}
+
+# ESPN's WNBA abbreviations -> DraftKings'.
+_ESPN_TO_DK_WNBA_TEAM = {
+    "NY": "NYL", "LA": "LAS", "LV": "LVA", "PHO": "PHX", "GS": "GSV", "POR": "PDX", "WSH": "WAS",
 }
 
 
 def _normalize_team(dk_abbrev):
     return _DK_TO_NBA_TEAM.get(dk_abbrev, dk_abbrev)
+
+
+def _espn_team(abbrev, league):
+    return _normalize_team(abbrev) if league == "NBA" else _ESPN_TO_DK_WNBA_TEAM.get(abbrev, abbrev)
 
 
 def _nba_season_string(d):
@@ -769,12 +781,37 @@ def _fetch_nba_box_scores(game_date_str, league="NBA"):
     return results
 
 
+class BoxScores(dict):
+    """(name, team) -> DraftKings points from a date's final box scores, plus
+    what the review needs to tell "did not play" from "no data":
+
+    final_teams: teams whose complete final box score was read. A box score
+        lists every player who dressed (bench players as DNP), so a player of
+        such a team who is not in it was inactive and scored 0.
+    games: the team pairs scheduled that date, to check a Showdown's date.
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.final_teams = set()
+        self.games = []
+
+
+# A final box score listing at least this many players for a team is complete
+# (teams dress at least 8).
+MIN_PLAYERS_IN_FULL_BOX = 8
+
+
 def _fetch_espn_box_scores(game_date_str, league):
     """Read only completed games; absent/malformed player stats stay pending."""
     base = f"https://site.api.espn.com/apis/site/v2/sports/basketball/{league.lower()}"
     scoreboard = _api_get(f"{base}/scoreboard?dates={game_date_str.replace('-', '')}")
-    results = {}
+    results = BoxScores()
     for event in scoreboard.get("events", []):
+        competitors = (event.get("competitions") or [{}])[0].get("competitors", [])
+        teams = {_espn_team(c["team"]["abbreviation"], league) for c in competitors if c.get("team")}
+        if teams:
+            results.games.append(frozenset(teams))
         if not event.get("status", {}).get("type", {}).get("completed"):
             continue
         try:
@@ -786,14 +823,13 @@ def _fetch_espn_box_scores(game_date_str, league):
         if not competitions or not competitions[0].get("status", {}).get("type", {}).get("completed"):
             continue
         for team_data in summary.get("boxscore", {}).get("players", []):
-            team = team_data["team"]["abbreviation"]
-            team = _normalize_team(team) if league == "NBA" else {
-                "NY": "NYL", "LA": "LAS", "LV": "LVA", "PHO": "PHX", "GS": "GSV",
-            }.get(team, team)
+            team = _espn_team(team_data["team"]["abbreviation"], league)
+            listed = 0
             for section in team_data.get("statistics", []):
                 labels = section.get("labels", [])
                 for player in section.get("athletes", []):
                     name = player["athlete"]["displayName"]
+                    listed += 1
                     if player.get("didNotPlay"):
                         results[(name, team)] = 0.0
                         continue
@@ -807,6 +843,8 @@ def _fetch_espn_box_scores(game_date_str, league):
                     except (KeyError, ValueError):
                         # Missing data is not a zero score or evidence of a DNP.
                         continue
+            if listed >= MIN_PLAYERS_IN_FULL_BOX:
+                results.final_teams.add(team)
     return results
 
 
@@ -833,6 +871,57 @@ def _normalize_name(name):
     )
 
 
+_NAME_SUFFIXES = {"jr", "sr", "ii", "iii", "iv"}
+
+
+def _name_words(name):
+    """A name as comparable words: no accents, case, punctuation or suffix, so
+    'P.J. Washington' and 'PJ Washington' are both ['pj', 'washington'], and
+    'Jaren Jackson Jr.' is ['jaren', 'jackson']. Hyphenated parts are split."""
+    words = re.split(r"[\s\-]+", _normalize_name(name).lower())
+    words = ["".join(ch for ch in w if ch.isalnum()) for w in words]
+    return [w for w in words if w and w not in _NAME_SUFFIXES]
+
+
+def _first_names_compatible(a, b):
+    """'nic'/'nicolas', 'herb'/'herbert' (one is a prefix of the other), or a
+    two-letter initials name such as 'ej'/'elijah'."""
+    if a.startswith(b) or b.startswith(a):
+        return True
+    return (len(a) == 2 or len(b) == 2) and a[0] == b[0]
+
+
+def _match_player(box, name, team):
+    """(points, how) for one history row from a date's box scores; points is
+    None when the row has to stay pending.
+
+    In order: the same name (as _name_words) on the player's team; the same
+    name on exactly one team (a trade can leave an old team on the row); on the
+    player's team, the only player with the same last name and a compatible
+    first name ('Nic Claxton' / 'Nicolas Claxton'). If none, and the team's
+    complete final box score was read, the player did not play: 0 points. Two
+    possible teammates, or no complete box score, leave the row pending.
+    """
+    words = _name_words(name)
+    same = [(t, fp) for (n, t), fp in box.items() if _name_words(n) == words]
+    on_team = [fp for t, fp in same if t == team]
+    if on_team:
+        return on_team[0], "matched"
+    if len(same) == 1:
+        return same[0][1], "matched"
+    if len(words) >= 2:
+        last_name = [(n, fp) for (n, t), fp in box.items()
+                     if t == team and len(w := _name_words(n)) >= 2 and w[-1] == words[-1]]
+        close = [(n, fp) for n, fp in last_name if _first_names_compatible(_name_words(n)[0], words[0])]
+        if len(close) == 1:
+            return close[0][1], f"matched as {close[0][0]}"
+        if last_name:
+            return None, f"possible matches on {team}: {', '.join(n for n, _ in last_name)}"
+    if team in getattr(box, "final_teams", ()):
+        return 0.0, "did not play"
+    return None, None
+
+
 def _review():
     """Fetch actual scores for all pending dates in history.csv."""
     if not HISTORY_FILE.exists():
@@ -855,48 +944,52 @@ def _review():
     unique_dates = sorted({key for key in row_keys.values() if key[1]})
 
     # A team abbreviation can occur in both leagues on the same date.
-    box_cache = {}       # (league, game_date) -> {(name, team): fp}
-    norm_cache = {}      # (league, game_date) -> {(normalized_name, team): fp}
+    box_cache = {}       # (league, game_date) -> BoxScores (or a plain dict from NBA Stats)
     for league, gd in unique_dates:
         print(f"Fetching {league} actual scores for {gd} ...")
         box = _fetch_box_scores(gd, league)
         box_cache[(league, gd)] = box
         if not box:
             print("  No final box score data available; leaving scores pending.")
-        else:
-            norm_cache[(league, gd)] = {(_normalize_name(n), t): fp for (n, t), fp in box.items()}
+
+    def team_of(idx):
+        team = df.at[idx, "team"]
+        return _normalize_team(team) if df.at[idx, "league"] == "NBA" else team
+
+    # A Showdown is one game. If its two teams did not play each other on the
+    # recorded date, the date is wrong: score nothing from another game.
+    wrong_date = set()
+    for dg, rows in df.groupby("draft_group").groups.items():
+        if not pending_mask[rows].any() or not df.loc[rows, "role"].isin(["Captain", "Util"]).all():
+            continue
+        teams = {team_of(i) for i in rows}
+        first_pending = rows[pending_mask[rows].to_numpy()][0]
+        games = getattr(box_cache.get(row_keys[first_pending]), "games", None)
+        if games and len(teams) == 2 and not any(teams <= g for g in games):
+            print(f"  Draft group {dg}: {' and '.join(sorted(teams))} did not play each other on "
+                  f"{row_date[rows[0]]}; left pending (the recorded date looks wrong).")
+            wrong_date.add(dg)
 
     matched_total, deferred_total = 0, 0
     for idx in pending_idx:
         league, gd = row_keys[idx]
         box = box_cache.get((league, gd), {})
-        if not box:
+        if not box or df.at[idx, "draft_group"] in wrong_date:
             deferred_total += 1
             continue
-        name = df.at[idx, "name"]
-        team = _normalize_team(df.at[idx, "team"]) if league == "NBA" else df.at[idx, "team"]
-        role = df.at[idx, "role"]
-
-        # Try exact match on (name, team), then normalized (name, team),
-        # then name-only, then normalized name-only.
-        fp = box.get((name, team))
-        if fp is None:
-            norm_box = norm_cache.get((league, gd), {})
-            fp = norm_box.get((_normalize_name(name), team))
-        if fp is None:
-            for (bname, _team), bfp in box.items():
-                if bname == name or _normalize_name(bname) == _normalize_name(name):
-                    fp = bfp
-                    break
-
+        name, team, role = df.at[idx, "name"], team_of(idx), df.at[idx, "role"]
+        fp, how = _match_player(box, name, team)
         if fp is not None:
             if role == "Captain":
                 fp *= 1.5
             df.at[idx, "actual_fppg"] = f"{fp:.1f}"
             matched_total += 1
+            if how != "matched":
+                print(f"  {name} ({team}): {how}" + (f" (not in {team}'s final box score for {gd})"
+                                                     if how == "did not play" else "") + f" -> {fp:.1f}")
         else:
-            # Only an explicit DNP or final stat line establishes a zero score.
-            print(f"  {name} ({team}): no matching final player stats for {gd}; left pending.")
+            print(f"  {name} ({team}): no matching final player stats for {gd}"
+                  + (f"; {how}" if how else "") + "; left pending.")
             deferred_total += 1
     print(
         f"  Updated {matched_total} players. "
