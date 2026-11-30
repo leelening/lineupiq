@@ -79,7 +79,7 @@ Prints all NBA draft groups with their GameTypeId and game count.
 
 ## Website
 
-The site solves **every single-game NBA Showdown** plus **each day's main (largest) Classic slate**, live in the visitor's browser. Each slate shows when it locks; locked slates collapse to the bottom. An In-Game Showdown is shown only once its game's pre-game Showdown has locked (it is then the only open contest for that game), and a slate that fails to solve does not block the others. See [Website (GitHub Pages)](#website-github-pages) for how it is built.
+The site solves **every single-game NBA Showdown** plus **each day's main (largest) Classic slate**, live in the visitor's browser. Each slate shows when it locks; locked slates collapse to the bottom. An In-Game Showdown is shown only once its game's pre-game Showdown has locked (it is then the only open contest for that game), and a slate that fails to solve does not block the others. Visitors can lock or remove players in any lineup and keep questionable (Q) players in the pool; the slate re-solves instantly, and these choices are remembered in their browser. Each card also lists the injured players that were left out. See [Website (GitHub Pages)](#website-github-pages) for how it is built.
 
 ## Contest Modes
 

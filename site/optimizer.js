@@ -76,8 +76,10 @@ const firstByName = rows => {
   return rows.filter(r => !seen.has(r.name) && seen.add(r.name));
 };
 
-/** Player entries from a draftables response, minus OUT/Q players. */
-export function parsePlayers(data, mode) {
+/** Player entries from a draftables response, minus OUT and (unless
+ * includeQuestionable) Q players; `excluded` lists who was left out. */
+export function parsePlayers(data, mode, { includeQuestionable = false } = {}) {
+  const leaveOut = includeQuestionable ? new Set(["OUT"]) : EXCLUDED_STATUSES;
   const draftables = data.draftables || [];
   const fppgId = (data.draftStats || []).find(s => String(s.abbr || "").toUpperCase() === "FPPG")?.id ?? null;
   const { compDates, fallback } = competitionDates(data);
@@ -103,12 +105,13 @@ export function parsePlayers(data, mode) {
       gameId: competitionId(p),
     };
   });
-  const players = all.filter(p => !EXCLUDED_STATUSES.has(p.status));
-  const log = firstByName(all.filter(p => EXCLUDED_STATUSES.has(p.status)))
+  const players = all.filter(p => !leaveOut.has(p.status));
+  const excluded = firstByName(all.filter(p => leaveOut.has(p.status)))
     .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
-    .map(p => `  Excluding ${p.name} (${p.status})`);
-  log.push(`Loaded ${players.length} player entries (${all.length - players.length} excluded as OUT/Q).`);
-  return { players, gameDate: fallback, log, competitions: data.competitions || [] };
+    .map(({ name, team, status }) => ({ name, team, status }));
+  const log = excluded.map(p => `  Excluding ${p.name} (${p.status})`);
+  log.push(`Loaded ${players.length} player entries (${all.length - players.length} excluded as ${[...leaveOut].join("/")}).`);
+  return { players, gameDate: fallback, log, excluded, competitions: data.competitions || [] };
 }
 
 /** The game's own name for a single game ('LAL @ HOU', away @ home), else 'ATL, BOS, ...'. */
@@ -150,9 +153,11 @@ function run(highs, lp) {
   return name => (r.Columns[name]?.Primal ?? 0) > 0.5;
 }
 
-/** Showdown: 1 Captain (1.5x salary and points) + 5 Util, $50k cap. */
-export function captainLineup(highs, players) {
-  const pool = firstByName(players.filter(p => p.rosterPosition === "UTIL"));
+/** Showdown: 1 Captain (1.5x salary and points) + 5 Util, $50k cap.
+ * `lock` names must be in the lineup (either role); `exclude` names are left out. */
+export function captainLineup(highs, players, { lock = [], exclude = [] } = {}) {
+  const out = new Set(exclude), locked = new Set(lock);
+  const pool = firstByName(players.filter(p => p.rosterPosition === "UTIL" && !out.has(p.name)));
   if (!pool.length) throw new NoLineupError("No UTIL players in roster; cannot build Captain lineup.");
   const I = pool.map((_, i) => i);
   const both = i => [[1, `u${i}`], [1, `c${i}`]];
@@ -161,6 +166,7 @@ export function captainLineup(highs, players) {
     ["nutil", I.map(i => [1, `u${i}`]), "=", 5],
     ["ncpt", I.map(i => [1, `c${i}`]), "=", 1],
     ...I.map(i => [`one${i}`, both(i), "<=", 1]),
+    ...I.filter(i => locked.has(pool[i].name)).map(i => [`lock${i}`, both(i), "=", 1]),
   ];
   // At least CAPTAIN_MIN_TEAMS teams: no single team may fill every slot.
   const teams = [...new Set(pool.map(p => p.team))];
@@ -175,7 +181,7 @@ export function captainLineup(highs, players) {
   ));
   const row = (p, role, k) => ({
     role, name: p.name, team: p.team, salary: Math.trunc(k * p.salary),
-    projected_fppg: round1(k * p.fppg), game_date: p.gameDate,
+    projected_fppg: round1(k * p.fppg), game_date: p.gameDate, status: p.status,
   });
   return [
     ...I.filter(i => picked(`c${i}`)).map(i => row(pool[i], "Captain", 1.5)),
@@ -185,9 +191,12 @@ export function captainLineup(highs, players) {
 
 const hasPosition = (positions, pos) => String(positions).split("/").includes(pos);
 
-/** Classic: PG, SG, SF, PF, C, G, F, UTIL under a $50k cap, 2+ games. */
-export function classicLineup(highs, players) {
-  const pool = firstByName(players).filter(p => POSITIONS.some(pos => hasPosition(p.position, pos)));
+/** Classic: PG, SG, SF, PF, C, G, F, UTIL under a $50k cap, 2+ games.
+ * `lock` names must be in the lineup; `exclude` names are left out. */
+export function classicLineup(highs, players, { lock = [], exclude = [] } = {}) {
+  const out = new Set(exclude), locked = new Set(lock);
+  const pool = firstByName(players.filter(p => !out.has(p.name)))
+    .filter(p => POSITIONS.some(pos => hasPosition(p.position, pos)));
   if (!pool.length) throw new NoLineupError("No players with recognized positions; cannot build Classic lineup.");
   const SLOTS = Object.keys(ROSTER_SLOTS);
   const I = pool.map((_, i) => i);
@@ -204,6 +213,7 @@ export function classicLineup(highs, players) {
     // Each slot is filled by exactly one player; each picked player fills one slot.
     ...SLOTS.map(s => [`slot_${s}`, I.filter(i => slotsOf[i].includes(s)).map(i => [1, y(i, s)]), "=", 1]),
     ...I.map(i => [`link${i}`, [...slotsOf[i].map(s => [1, y(i, s)]), [-1, `x${i}`]], "=", 0]),
+    ...I.filter(i => locked.has(pool[i].name)).map(i => [`lock${i}`, [[1, `x${i}`]], "=", 1]),
   ];
   // At least CLASSIC_MIN_GAMES games: no single game may fill every slot.
   const games = [...new Set(pool.map(p => p.gameId).filter(g => g != null))];
@@ -222,7 +232,7 @@ export function classicLineup(highs, players) {
     .sort((a, b) => SLOTS.indexOf(slotOf.get(a)) - SLOTS.indexOf(slotOf.get(b)))
     .map(i => ({
       role: slotOf.get(i), name: pool[i].name, team: pool[i].team, salary: pool[i].salary,
-      projected_fppg: round1(pool[i].fppg), game_date: pool[i].gameDate,
+      projected_fppg: round1(pool[i].fppg), game_date: pool[i].gameDate, status: pool[i].status,
     }));
 }
 
@@ -236,10 +246,13 @@ function sameGame(a, b) {
   return a.date === b.date;
 }
 
+const pickSettings = ({ includeQuestionable = false, lock = [], exclude = [] } = {}) =>
+  ({ includeQuestionable, lock, exclude });
+
 /** The page's entry for one solved slate (rendered by slateCard in index.html). */
-function solveSlate(highs, slate, prepared) {
-  const { players, gameDate, log, competitions } = prepared;
-  const lineup = slate.mode === "Captain" ? captainLineup(highs, players) : classicLineup(highs, players);
+function solveSlate(highs, slate, prepared, settings = {}) {
+  const { players, gameDate, log, competitions, excluded } = prepared;
+  const lineup = slate.mode === "Captain" ? captainLineup(highs, players, settings) : classicLineup(highs, players, settings);
   return {
     status: "ok",
     mode: slate.mode,
@@ -255,7 +268,34 @@ function solveSlate(highs, slate, prepared) {
     player_pool: new Set(players.map(p => p.name)).size,
     lineup,
     log: log.join("\n"),
+    excluded,
+    settings: pickSettings(settings),
   };
+}
+
+/** solveSlate, but a lineup the rules or settings make impossible comes back
+ * as status "no_lineup" (with the settings, so the page can offer an undo). */
+function solvePrepared(highs, slate, prepared, settings) {
+  try {
+    return solveSlate(highs, slate, prepared, settings);
+  } catch (e) {
+    if (!(e instanceof NoLineupError)) throw e;
+    return {
+      status: "no_lineup", message: e.message,
+      mode: slate.mode, draft_group: slate.draft_group, slate: slate.slate, lobby_url: slate.lobby_url,
+      teams: teamsLabel(prepared.players, prepared.competitions),
+      excluded: prepared.excluded, settings: pickSettings(settings),
+    };
+  }
+}
+
+/**
+ * Re-solve one slate from its draftables with the viewer's settings:
+ * includeQuestionable (keep Q players in the pool), lock (names that must be
+ * in the lineup) and exclude (names to leave out).
+ */
+export function resolveSlate(highs, slate, data, settings = {}) {
+  return solvePrepared(highs, slate, parsePlayers(data, slate.mode, settings), settings);
 }
 
 const startMs = r => parseUtc(r.start_time)?.getTime() ?? Infinity;
@@ -275,10 +315,12 @@ export function slateOrder(a, b) {
  * promise, e.g. to let the page repaint. A slate that fails does not block the
  * rest. A Showdown of a game already shown is skipped, except an In-Game
  * Showdown whose game's pre-game Showdown has locked: it is then the only open
- * contest for that game, so it replaces that one (entry.replaces). Returns the
- * shown entries in slateOrder.
+ * contest for that game, so it replaces that one (entry.replaces).
+ * settings(draftGroupId) gives the viewer's settings for a slate (see
+ * resolveSlate). Returns the shown entries in slateOrder.
  */
-export async function solveAll(highs, slates, getDraftables, { now = Date.now(), onResult = () => {} } = {}) {
+export async function solveAll(highs, slates, getDraftables,
+  { now = Date.now(), onResult = () => {}, settings = () => ({}) } = {}) {
   const fetched = slates.map(s => Promise.resolve()
     .then(() => getDraftables(s.draft_group))
     .then(data => ({ data }), error => ({ error })));
@@ -293,7 +335,8 @@ export async function solveAll(highs, slates, getDraftables, { now = Date.now(),
       entry = { ...base, status: "error", message: error.message || String(error) };
     } else {
       try {
-        const prepared = parsePlayers(data, s.mode);
+        const opts = settings(s.draft_group) || {};
+        const prepared = parsePlayers(data, s.mode, opts);
         const teams = new Set(prepared.players.map(p => p.team).filter(Boolean));
         if (s.mode === "Captain" && teams.size) {
           const key = { teams, start, date: prepared.gameDate };
@@ -304,11 +347,10 @@ export async function solveAll(highs, slates, getDraftables, { now = Date.now(),
           }
           if (!game) games.push(game = { key, entry: null });
         }
-        entry = { ...solveSlate(highs, s, prepared), ...meta };
+        entry = { ...solvePrepared(highs, s, prepared, opts), ...meta };
       } catch (e) {
-        const known = e instanceof NoLineupError;
-        if (!known) console.error(e);
-        entry = { ...base, status: known ? "no_lineup" : "error", message: e.message || String(e) };
+        console.error(e);
+        entry = { ...base, status: "error", message: e.message || String(e) };
       }
     }
     if (game?.entry) { // replaces the game's locked pre-game Showdown

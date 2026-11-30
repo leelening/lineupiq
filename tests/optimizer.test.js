@@ -7,7 +7,7 @@ import { test } from "node:test";
 import loadHighs from "highs";
 import {
   NoLineupError, ROSTER_SLOTS, SALARY_CAP, captainLineup, classicLineup, parsePlayers,
-  parseUtc, round1, solveAll,
+  parseUtc, resolveSlate, round1, solveAll,
 } from "../site/optimizer.js";
 
 const highs = await loadHighs();
@@ -123,6 +123,57 @@ test("the game id is read from DraftKings' nested competition (top level as a fa
   assert.ok(nested.every(p => p.gameId != null));
   const flat = { ...data, draftables: data.draftables.map(({ competition, ...p }) => ({ ...p, competitionId: competition.competitionId })) };
   assert.deepEqual(parsePlayers(flat, "Classic").players.map(p => p.gameId), nested.map(p => p.gameId));
+});
+
+test("excluded players are listed; questionable ones can be kept in the pool", () => {
+  const data = fixture("classic");
+  const names = lineup => lineup.map(p => p.name);
+  assert.deepEqual(parsePlayers(data, "Classic").excluded.map(p => [p.name, p.status]),
+    [["Star Out", "OUT"], ["Star Questionable", "Q"]]);
+  const withQ = parsePlayers(data, "Classic", { includeQuestionable: true });
+  assert.deepEqual(withQ.excluded.map(p => p.name), ["Star Out"]);
+  assert.ok(names(classicLineup(highs, withQ.players)).includes("Star Questionable"));
+  assert.ok(!names(classicLineup(highs, parsePlayers(data, "Classic").players)).includes("Star Questionable"));
+});
+
+test("excluding a player re-solves without them", () => {
+  const sl = slate(1, "Captain", null);
+  const base = resolveSlate(highs, sl, fixture("captain"));
+  const captain = base.lineup[0].name;
+  const next = resolveSlate(highs, sl, fixture("captain"), { exclude: [captain] });
+  assert.equal(next.status, "ok");
+  assert.ok(!next.lineup.some(p => p.name === captain));
+  assert.ok(next.total_projected_fppg <= base.total_projected_fppg);
+  assert.deepEqual(next.settings, { includeQuestionable: false, lock: [], exclude: [captain] });
+});
+
+test("locking a player forces them into the lineup", () => {
+  for (const [name, mode] of [["classic", "Classic"], ["captain", "Captain"]]) {
+    const sl = slate(1, mode, null);
+    const base = resolveSlate(highs, sl, fixture(name));
+    const inLineup = new Set(base.lineup.map(p => p.name));
+    const pick = parsePlayers(fixture(name), mode).players.find(p => !inLineup.has(p.name) && p.salary < 6000).name;
+    const next = resolveSlate(highs, sl, fixture(name), { lock: [pick] });
+    assert.ok(next.lineup.some(p => p.name === pick), `${mode}: ${pick} locked in`);
+    assert.ok(next.total_projected_fppg <= base.total_projected_fppg);
+  }
+});
+
+test("impossible locks come back as no_lineup with the settings to undo", () => {
+  const data = fixture("classic");
+  const nine = [...new Set(parsePlayers(data, "Classic").players.map(p => p.name))].slice(0, 9);
+  const r = resolveSlate(highs, slate(1, "Classic", null), data, { lock: nine });
+  assert.equal(r.status, "no_lineup");
+  assert.deepEqual(r.settings.lock, nine);
+});
+
+test("solveAll applies each slate's settings", async () => {
+  const data = fixture("captain");
+  const base = await solveAll(highs, [slate(1, "Captain", null)], async () => data);
+  const captain = base[0].lineup[0].name;
+  const [r] = await solveAll(highs, [slate(1, "Captain", null)], async () => data,
+    { settings: dg => (dg === 1 ? { exclude: [captain] } : {}) });
+  assert.ok(!r.lineup.some(p => p.name === captain));
 });
 
 test("round1 matches Python's round(x, 1)", () => {

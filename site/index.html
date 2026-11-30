@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-R15Z9JCHB4"></script>
 <script>
@@ -10,20 +12,30 @@
 
   gtag('config', 'G-R15Z9JCHB4');
 </script>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://api.draftkings.com" crossorigin>
 <title>LineupIQ — Optimal DraftKings NBA Lineups</title>
 <meta name="description" content="Salary-cap-optimal DraftKings NBA lineups, solved live in your browser with mixed-integer programming, with projected-vs-actual history.">
+<link rel="canonical" href="https://leelening.github.io/lineupiq/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f2a93b'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='15' font-weight='700' text-anchor='middle' fill='%23111'%3EIQ%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://leelening.github.io/lineupiq/">
+<meta property="og:title" content="LineupIQ — Optimal DraftKings NBA Lineups">
+<meta property="og:description" content="Salary-cap-optimal DraftKings NBA lineups for every slate, solved live in your browser.">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f7fa" media="(prefers-color-scheme: light)">
 <style>
   :root {
+    color-scheme: dark;
     --bg: #0f1115; --panel: #171a21; --panel-2: #1e222b; --text: #e8eaf0; --muted: #8b93a7;
-    --accent: #f2a93b; --good: #4cc38a; --bad: #e5675f; --border: #2a2f3a;
+    --accent: #f2a93b; --on-accent: #111; --good: #4cc38a; --bad: #e5675f; --border: #2a2f3a;
   }
   @media (prefers-color-scheme: light) {
+    /* Accent, good and bad meet WCAG AA (4.5:1) on both the page and the tiles. */
     :root {
+      color-scheme: light;
       --bg: #f6f7fa; --panel: #ffffff; --panel-2: #f0f2f6; --text: #1a1d24; --muted: #5f6879;
-      --accent: #c77d12; --good: #1f9a62; --bad: #c9443c; --border: #dde1ea;
+      --accent: #9a5b00; --on-accent: #fff; --good: #167a4c; --bad: #b0382f; --border: #dde1ea;
     }
   }
   * { box-sizing: border-box; }
@@ -43,7 +55,7 @@
   .slate + .slate { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border); }
   .slate h2 { margin: 0 0 12px; font-size: 17px; }
   .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-  .meta div { background: var(--panel-2); border-radius: 8px; padding: 10px 12px; }
+  .meta > div { background: var(--panel-2); border-radius: 8px; padding: 10px 12px; }
   .meta .k { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
   .meta .v { font-size: 17px; font-weight: 600; margin-top: 2px; }
   .good { color: var(--good); } .bad { color: var(--bad); }
@@ -56,7 +68,7 @@
   tr.total td { border-bottom: none; font-weight: 700; border-top: 2px solid var(--border); }
   .team { color: var(--muted); font-size: 13px; margin-left: 6px; }
   a { color: var(--accent); }
-  .btn { display: inline-block; margin-top: 16px; padding: 10px 16px; border-radius: 8px; background: var(--accent); color: #111; font-weight: 600; text-decoration: none; }
+  .btn { display: inline-block; margin-top: 16px; padding: 10px 16px; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; }
   .empty { text-align: center; padding: 40px 20px; color: var(--muted); }
   .empty strong { display: block; color: var(--text); font-size: 18px; margin-bottom: 6px; }
   .picker { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
@@ -79,7 +91,7 @@
   .sponsor:hover { border-color: var(--accent); }
   .sponsor svg { width: 14px; height: 14px; fill: #db61a2; }
   h3.day { margin: 28px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
-  h3.day:first-child { margin-top: 0; }
+  h3.day:first-child, .toolbar + h3.day { margin-top: 0; }
   .slate .when { color: var(--muted); font-size: 13px; margin: -6px 0 14px; }
   .lock { white-space: nowrap; }
   .skeleton {
@@ -90,6 +102,51 @@
   @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
   details.locked { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--border); }
   details.locked > summary { cursor: pointer; font-weight: 600; }
+  :is(a, button, select, input, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+  .pill { display: inline-block; margin-left: 8px; padding: 0 7px; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); font-size: 11px; font-weight: 600; }
+  td.act { width: 1%; text-align: right; }
+  td.act button {
+    width: 30px; height: 30px; margin-left: 4px; border: 1px solid var(--border); border-radius: 6px;
+    background: none; color: var(--muted); font: inherit; line-height: 1; cursor: pointer;
+  }
+  td.act button:hover { color: var(--text); border-color: var(--muted); }
+  td.act button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  td.act svg { width: 14px; height: 14px; vertical-align: -2px; fill: currentColor; }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+  .toolbar label { display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
+  .toolbar input { width: 16px; height: 16px; accent-color: var(--accent); }
+  .edits { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--border);
+    border-radius: 999px; background: var(--panel-2); color: var(--text); font: inherit; font-size: 12px;
+  }
+  button.chip { cursor: pointer; }
+  button.chip:hover { border-color: var(--muted); }
+  .chip .st { color: var(--bad); font-weight: 700; }
+  .pill.q { border-color: var(--bad); color: var(--bad); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  /* Phones: each lineup row becomes two lines (name, then salary and points). */
+  @media (max-width: 560px) {
+    main { padding: 20px 12px 48px; }
+    .card { padding: 14px; }
+    table.today thead { display: none; }
+    table.today tr {
+      display: grid; grid-template-columns: 52px auto 1fr auto; grid-template-areas: "role name name act" "role sal proj act";
+      align-items: center; column-gap: 12px; row-gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    table.today td { border: 0; padding: 0; white-space: normal; text-align: left; }
+    table.today td.role { grid-area: role; }
+    table.today td.name { grid-area: name; font-weight: 600; }
+    table.today td.sal { grid-area: sal; color: var(--muted); }
+    table.today td.proj { grid-area: proj; }
+    table.today td.proj::after { content: " pts"; color: var(--muted); }
+    table.today td.act { grid-area: act; width: auto; }
+    table.today td.act button { width: 36px; height: 36px; }
+    table.today tr.total { border-bottom: 0; border-top: 2px solid var(--border); }
+    table.today tr.total td { border-top: 0; }
+  }
 </style>
 </head>
 <body>
@@ -153,27 +210,39 @@ const BUILD = '__BUILD__';
   tabs.history.onclick = () => showTab('history');
 
   // ── Shared table renderer ───────────────────────────────────────────
-  function lineupTable(L, withActual) {
+  const LOCK_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 7V5a4 4 0 1 1 8 0v2h.5A1.5 1.5 0 0 1 14 8.5v5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5v-5A1.5 1.5 0 0 1 3.5 7H4Zm1.5 0h5V5a2.5 2.5 0 0 0-5 0v2Z"/></svg>';
+
+  // History passes withActual; Today passes editable, which adds lock and
+  // remove buttons (handled by the click listener on #today).
+  function lineupTable(L, withActual, editable) {
     const isCpt = L.mode === 'Captain';
+    const locked = new Set(L.settings?.lock || []);
+    const dg = esc(L.draft_group);
     const rows = L.lineup.map(p => {
       const act = p.actual_fppg;
       const d = act == null ? null : act - p.projected_fppg;
+      const name = esc(p.name), isLocked = locked.has(p.name);
+      const buttons = editable ? `<td class="act">
+          <button type="button" data-act="lock" data-dg="${dg}" data-name="${name}" aria-pressed="${isLocked}"
+            aria-label="${isLocked ? 'Unlock' : 'Lock'} ${name}" title="${isLocked ? 'Unlock' : 'Lock: always include, then re-solve'}">${LOCK_ICON}</button><button
+            type="button" data-act="exclude" data-dg="${dg}" data-name="${name}"
+            aria-label="Remove ${name} and re-solve" title="Remove and re-solve">✕</button></td>` : '';
       return `<tr class="${p.role === 'Captain' ? 'cpt' : ''}">
-        <td>${esc(p.role)}</td>
-        <td>${esc(p.name)}<span class="team">${esc(p.team)}</span></td>
-        <td class="num">${fmtMoney(p.salary)}</td>
-        <td class="num">${f1(p.projected_fppg)}</td>
+        <td class="role">${p.role === 'Captain' ? '<span class="badge">CPT</span>' : esc(p.role)}</td>
+        <td class="name">${name}<span class="team">${esc(p.team)}</span>${p.status === 'Q' ? '<span class="pill q" title="Questionable">Q</span>' : ''}${isLocked ? '<span class="pill">Locked</span>' : ''}</td>
+        <td class="num sal">${fmtMoney(p.salary)}</td>
+        <td class="num proj">${f1(p.projected_fppg)}</td>
         ${withActual ? `<td class="num">${act == null ? '—' : f1(act)}</td>
-        <td class="num ${d == null ? '' : cls(d)}">${d == null ? '—' : signed(d)}</td>` : ''}
+        <td class="num ${d == null ? '' : cls(d)}">${d == null ? '—' : signed(d)}</td>` : ''}${buttons}
       </tr>`;
     }).join('');
     const tp = L.total_projected_fppg, ta = L.total_actual_fppg;
-    return `<div class="table-wrap"><table>
+    return `<div class="table-wrap"><table${editable ? ' class="today"' : ''}>
       <thead><tr><th>${isCpt ? 'Role' : 'Pos'}</th><th>Player</th><th class="num">Salary</th><th class="num">Proj</th>
-      ${withActual ? '<th class="num">Actual</th><th class="num">Δ</th>' : ''}</tr></thead>
+      ${withActual ? '<th class="num">Actual</th><th class="num">Δ</th>' : ''}${editable ? '<th><span class="sr-only">Lock or remove</span></th>' : ''}</tr></thead>
       <tbody>${rows}
-        <tr class="total"><td></td><td>TOTAL</td><td class="num">${fmtMoney(L.total_salary)}</td><td class="num">${f1(tp)}</td>
-        ${withActual ? `<td class="num">${ta == null ? '—' : f1(ta)}</td><td class="num ${ta == null ? '' : cls(ta - tp)}">${ta == null ? '—' : signed(ta - tp)}</td>` : ''}</tr>
+        <tr class="total"><td class="role"></td><td class="name">TOTAL</td><td class="num sal">${fmtMoney(L.total_salary)}</td><td class="num proj">${f1(tp)}</td>
+        ${withActual ? `<td class="num">${ta == null ? '—' : f1(ta)}</td><td class="num ${ta == null ? '' : cls(ta - tp)}">${ta == null ? '—' : signed(ta - tp)}</td>` : ''}${editable ? '<td class="act"></td>' : ''}</tr>
       </tbody></table></div>`;
   }
 
@@ -236,6 +305,44 @@ const BUILD = '__BUILD__';
   const lobbyButton = S => `<a class="btn" href="${esc(S.lobby_url)}" target="_blank" rel="noopener">Open slate on DraftKings ↗</a>`;
   const detailsBlock = (summary, text) => text ? `<details><summary>${esc(summary)}</summary><pre>${esc(text)}</pre></details>` : '';
 
+  // Viewer preferences, kept in this browser only: whether questionable (Q)
+  // players stay in the pool, and each slate's locks and removals (dropped
+  // once the slate leaves the list).
+  const PREFS_KEY = 'lineupiq.prefs.v1';
+  let prefs = { includeQuestionable: false, slates: {} };
+  try { prefs = { ...prefs, ...JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') }; } catch (_) {}
+  if (!prefs.slates || typeof prefs.slates !== 'object') prefs.slates = {};
+  const savePrefs = () => { try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (_) {} };
+  const slatePrefs = dg => ({
+    includeQuestionable: !!prefs.includeQuestionable,
+    lock: prefs.slates[dg]?.lock || [], exclude: prefs.slates[dg]?.exclude || [],
+  });
+
+  const toolbar = () => `<div class="toolbar">
+      <label><input type="checkbox" id="include-q"${prefs.includeQuestionable ? ' checked' : ''}> Include questionable (Q) players</label>
+      <span class="tag">Lock or remove players in a lineup to re-solve it instantly.</span></div>`;
+
+  // The viewer's locks and removals for a slate, each chip an undo button.
+  function editsRow(S) {
+    const lock = S.settings?.lock || [], exclude = S.settings?.exclude || [];
+    if (!lock.length && !exclude.length) return '';
+    const dg = esc(S.draft_group);
+    const chip = (act, name, label) => `<button type="button" class="chip" data-act="${act}" data-dg="${dg}" data-name="${esc(name)}"
+      title="Undo">${label} ${esc(name)} <span aria-hidden="true">↺</span><span class="sr-only">(undo)</span></button>`;
+    return `<div class="edits">Your changes:
+      ${lock.map(n => chip('lock', n, 'Locked')).join('')}${exclude.map(n => chip('exclude', n, 'Removed')).join('')}
+      <button type="button" class="chip" data-act="reset" data-dg="${dg}">Reset to optimal</button></div>`;
+  }
+
+  // Players DraftKings lists as OUT (or Q) and the optimizer left out.
+  function excludedBlock(S) {
+    const out = S.excluded || [];
+    if (!out.length) return '';
+    const what = S.settings?.includeQuestionable ? 'injured' : 'injured or questionable';
+    const chips = out.map(p => `<span class="chip"><span class="st">${esc(p.status)}</span>${esc(p.name)}<span class="team">${esc(p.team)}</span></span>`).join('');
+    return `<details><summary>Left out: ${out.length} ${what} player${out.length === 1 ? '' : 's'}</summary><div class="chips">${chips}</div></details>`;
+  }
+
   function slateCard(S) {
     const id = `slate-${esc(S.draft_group)}`;
     const matchup = S.mode === 'Captain' && S.teams;  // e.g. "LAL @ HOU"
@@ -249,20 +356,22 @@ const BUILD = '__BUILD__';
     }
     if (S.status !== 'ok') {
       const [summary, detail] = friendly(S);
+      const custom = S.settings && (S.settings.lock.length || S.settings.exclude.length);
       return `<section class="slate" id="${id}">${head}
-        <p class="sublabel bad">${esc(summary)}</p>${detailsBlock('Details', detail)}${lobbyButton(S)}</section>`;
+        <p class="sublabel bad">${esc(custom ? 'No valid lineup with your locks and removals' : summary)}</p>
+        ${editsRow(S)}${detailsBlock('Details', detail)}${lobbyButton(S)}${excludedBlock(S)}</section>`;
     }
     return `<section class="slate" id="${id}">${head}
       <div class="meta">
         <div><div class="k">Projected FPPG</div><div class="v good">${f1(S.total_projected_fppg)}</div></div>
         <div><div class="k">Salary used</div><div class="v">${fmtMoney(S.total_salary)} <span class="tag">/ ${fmtMoney(S.salary_cap)}</span></div></div>
-        <div><div class="k">Eligible players</div><div class="v">${esc(S.player_pool)}</div></div>
       </div>
-      <p class="sublabel">Draft group ${esc(S.draft_group)}${S.replaces != null
+      ${editsRow(S)}
+      ${lineupTable(S, false, true)}
+      <p class="sublabel">${esc(S.player_pool)} eligible players · draft group ${esc(S.draft_group)}${S.replaces != null
         ? ` · second-half contest; this game's pre-game Showdown (draft group ${esc(S.replaces)}) has locked` : ''}</p>
-      ${lineupTable(S, false)}
       ${lobbyButton(S)}
-      ${detailsBlock('Excluded players (OUT / Q)', S.log)}
+      ${excludedBlock(S)}
       </section>`;
   }
 
@@ -276,7 +385,7 @@ const BUILD = '__BUILD__';
       if (!days.has(key)) days.set(key, { label: start ? dayLabel(start) : 'Upcoming', items: [] });
       days.get(key).items.push(S);
     }
-    let html = [...days.values()].map(g => `<h3 class="day">${esc(g.label)}</h3>${g.items.map(slateCard).join('')}`).join('');
+    let html = toolbar() + [...days.values()].map(g => `<h3 class="day">${esc(g.label)}</h3>${g.items.map(slateCard).join('')}`).join('');
     if (!open.length) {
       html += `<div class="empty"><strong>Every listed slate has locked</strong>New slates show up here once DraftKings posts them; the list refreshes hourly.</div>`;
     }
@@ -340,6 +449,11 @@ const BUILD = '__BUILD__';
       emptyToday("Couldn't load the optimizer", 'Please reload the page.', true, e.message);
       return;
     }
+    // Forget locks and removals for slates that are no longer listed.
+    const listed = new Set(data.slates.map(s => String(s.draft_group)));
+    for (const dg of Object.keys(prefs.slates)) if (!listed.has(dg)) delete prefs.slates[dg];
+    savePrefs();
+
     // Fetch every slate's players now, while the solver is still loading.
     const now = Date.now();
     const players = new Map(data.slates.map(s => [s.draft_group, getJson(opt.draftablesUrl(s.draft_group), 20000, 'DraftKings')]));
@@ -354,7 +468,9 @@ const BUILD = '__BUILD__';
       return;
     }
     const results = await opt.solveAll(highs, data.slates, dg => players.get(dg),
-      { now, onResult: S => { fillCard(S); return paint(); } });
+      { now, settings: slatePrefs, onResult: S => { fillCard(S); return paint(); } });
+    Object.assign(live, { opt, highs, players, slates: new Map(data.slates.map(s => [s.draft_group, s])),
+                          results: new Map(results.map(r => [r.draft_group, r])) });
 
     const errors = results.filter(r => r.status === 'error');
     if (results.length && errors.length === results.length) {
@@ -370,6 +486,46 @@ const BUILD = '__BUILD__';
   setInterval(() => {
     for (const el of document.querySelectorAll('.lock[data-start]')) el.textContent = lockText(el.dataset.start);
   }, 30000);
+
+  // ── Re-solving with the viewer's changes ─────────────────────────────
+  // Everything needed to re-solve a slate in place, set once all are solved.
+  const live = { opt: null, highs: null, players: null, slates: new Map(), results: new Map() };
+
+  async function resolveCard(dg) {
+    const prev = live.results.get(dg), slate = live.slates.get(dg);
+    if (!prev || !slate || !live.highs) return;
+    let data;
+    try { data = await live.players.get(dg); } catch (_) { return; }  // its card already shows the error
+    const S = { ...live.opt.resolveSlate(live.highs, slate, data, slatePrefs(dg)),
+      start_time: prev.start_time, locked: prev.locked, in_game: prev.in_game, replaces: prev.replaces };
+    live.results.set(dg, S);
+    fillCard(S);
+  }
+
+  // Lock / remove buttons in lineups, and the undo / reset chips.
+  $('today').addEventListener('click', async e => {
+    const b = e.target.closest('button[data-act]');
+    if (!b) return;
+    const { act, name } = b.dataset, dg = Number(b.dataset.dg);
+    const cur = prefs.slates[dg] || (prefs.slates[dg] = { lock: [], exclude: [] });
+    const toggle = (list, v) => (list.includes(v) ? list.filter(x => x !== v) : [...list, v]);
+    if (act === 'lock') { cur.lock = toggle(cur.lock, name); cur.exclude = cur.exclude.filter(x => x !== name); }
+    if (act === 'exclude') { cur.exclude = toggle(cur.exclude, name); cur.lock = cur.lock.filter(x => x !== name); }
+    if (act === 'reset' || (!cur.lock.length && !cur.exclude.length)) delete prefs.slates[dg];
+    savePrefs();
+    await resolveCard(dg);
+    // The card was re-rendered: keep keyboard focus on the same control if it's still there.
+    const same = name == null ? '' : `[data-name="${CSS.escape(name)}"]`;
+    document.querySelector(`#slate-${dg} button[data-act="${act}"]${same}`)?.focus();
+  });
+
+  // "Include questionable players" re-solves every slate.
+  $('today').addEventListener('change', async e => {
+    if (e.target.id !== 'include-q') return;
+    prefs.includeQuestionable = e.target.checked;
+    savePrefs();
+    for (const dg of live.results.keys()) await resolveCard(dg);
+  });
 
   // ── History ───────────────────────────────────────────────────────────
   async function renderHistory() {
@@ -394,7 +550,7 @@ const BUILD = '__BUILD__';
     const dates = [...new Set(lineups.map(L => L.date))];
     el.innerHTML = `${summary}
       <div class="picker" style="margin-top:16px">
-        <label>Date <select id="sel-date">${dates.map(d => `<option value="${d}">${d}</option>`).join('')}</select></label>
+        <label>Date <select id="sel-date">${dates.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('')}</select></label>
         <label>Slate <select id="sel-slate"></select></label>
       </div>
       <div id="hist-detail"></div>`;
@@ -402,7 +558,7 @@ const BUILD = '__BUILD__';
     const selDate = $('sel-date'), selSlate = $('sel-slate'), detail = $('hist-detail');
     function fillSlates() {
       const opts = lineups.filter(L => L.date === selDate.value);
-      selSlate.innerHTML = opts.map(L => `<option value="${L.draft_group}">${esc(L.league || 'NBA')} ${esc(L.mode)} — ${esc(L.teams)} (${L.draft_group})</option>`).join('');
+      selSlate.innerHTML = opts.map(L => `<option value="${esc(L.draft_group)}">${esc(L.league || 'NBA')} ${esc(L.mode)} — ${esc(L.teams)} (${esc(L.draft_group)})</option>`).join('');
       showDetail();
     }
     function showDetail() {
@@ -417,7 +573,7 @@ const BUILD = '__BUILD__';
           <div><div class="k">Actual</div><div class="v ${ta == null ? '' : cls(ta - tp)}">${ta == null ? 'pending' : f1(ta)}</div></div>
           <div><div class="k">Accuracy</div><div class="v ${acc == null ? '' : (acc >= 100 ? 'good' : 'bad')}">${acc == null ? '—' : acc.toFixed(0) + '%'}</div></div>
         </div>
-        <p class="sublabel">${esc(L.league || 'NBA')} · ${esc(L.teams)} · draft group ${L.draft_group} · ${fmtMoney(L.total_salary)} of ${fmtMoney(L.salary_cap)}${L.oprk_weight ? ' · OPRK weight ' + L.oprk_weight : ''}${ta == null ? ' · awaiting final player stats; checked automatically each refresh' : ''}</p>
+        <p class="sublabel">${esc(L.league || 'NBA')} · ${esc(L.teams)} · draft group ${esc(L.draft_group)} · ${fmtMoney(L.total_salary)} of ${fmtMoney(L.salary_cap)}${L.oprk_weight ? ' · OPRK weight ' + esc(L.oprk_weight) : ''}${ta == null ? ' · awaiting final player stats; checked automatically each refresh' : ''}</p>
         ${lineupTable(L, true)}
         <a class="btn" href="${esc(L.lobby_url)}" target="_blank" rel="noopener">Slate on DraftKings ↗</a>`;
     }
