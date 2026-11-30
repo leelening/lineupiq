@@ -59,11 +59,12 @@ Scales each player's FPPG by DraftKings' Opponent Rank (OPRK): easier matchups g
 Every optimized lineup is saved to `history.csv`. After the games finish:
 
 ```bash
+uv run main.py --record   # before the first lock: save today's slates as the website shows them
 uv run main.py --review   # fetch final box scores for pending lineups
 uv run main.py --stats    # projected vs. actual summary across all reviewed lineups
 ```
 
-Review uses completed ESPN box scores, with NBA Stats (`nba_api`) as a fallback for past dates when ESPN is unavailable. Requests have timeouts. Missing player data stays pending; only explicit DNP records are scored as zero. Reviewed lineups are preserved when the same slate is selected again.
+Review uses completed ESPN box scores, with NBA Stats (`nba_api`) as a fallback for past dates when ESPN is unavailable. Requests have timeouts. Names are compared without case, accents, punctuation or suffixes ("PJ" = "P.J.", "Jr." ignored), and within a team a unique same-last-name player with a compatible first name also matches ("Nic"/"Nicolas"). A player scores zero only on evidence: an explicit DNP, or absence from the complete final box score of their team's game (inactive players are not listed). Anything else, such as two possible teammates or no complete box score, stays pending. A Showdown whose two teams did not play each other on the recorded date is not scored. Reviewed lineups are preserved when the same slate is selected again.
 
 New lineups exclude WNBA contests, which DraftKings sometimes includes in its NBA lobby with NBA sport metadata. The 11 WNBA lineups already saved in September 2026 are retained, labeled with `league=WNBA`, and reviewed against WNBA scores. Their 66 missing player scores were backfilled from ESPN final box scores on October 2, 2026; the existing NBA scores and all original projections were preserved.
 
@@ -131,7 +132,7 @@ Lineups are solved **in the visitor's browser**. Since 2026-10-30 DraftKings ans
 - **GitHub Actions** (`.github/workflows/pages.yml`) runs `site/build.py` hourly from about 7 am to 11 pm ET, on every push to `main`, and on demand via *Actions → Build & deploy LineupIQ site → Run workflow* (optionally with a mode / draft group). It fills in actual FPPG for pending past lineups (`--review`, using final ESPN box scores with an NBA Stats fallback), commits `history.csv` back to `main` if it changed, reads the DraftKings lobby, and deploys `site/index.html` and `site/optimizer.js` with `data/slates.json` (the open slates, with start times) and `data/history.json` (the **History** tab). The [HiGHS](https://highs.dev/) solver is copied from the npm package (pinned in `package-lock.json`) into the site's `vendor/`, so the page loads nothing from third-party CDNs. If the lobby cannot be read, the site still deploys and the run then fails so it gets noticed.
 - **The page** fetches each slate's players straight from DraftKings (with timeouts) and solves it with `site/optimizer.js`, a port of `main.py`'s models. Each slate's card fills in as soon as it is solved, and the lineups reflect injury status at the moment the page is opened.
 
-New lineups are no longer recorded server-side, so the History tab only grows when you save lineups yourself with the CLI. The page footer shows the optimizer version, derived from git as `<pyproject version>.<commits touching main.py or site/optimizer.js>+<sha>`.
+New lineups are no longer recorded server-side. To add a day's lineups to the History tab, run `uv run main.py --record` before that day's first lock and commit `history.csv`: it solves today's open slates as the website shows them (each single-game Showdown plus the main Classic slate; not In-Game Showdowns, which score second-half stats only) and saves each one. The hourly workflow then fills in the actual points. Past slates cannot be recorded after the fact: once games are played, DraftKings updates its averages and clears injury statuses, so re-solving them would build in hindsight. The page footer shows the optimizer version, derived from git as `<pyproject version>.<commits touching main.py or site/optimizer.js>+<sha>`.
 
 One-time setup: in the repo go to **Settings → Pages** and set *Source* to **GitHub Actions**.
 

@@ -637,6 +637,52 @@ HISTORY_COLUMNS = [
 ]
 
 
+def _lobby_start(dg):
+    """UTC start of a lobby draft group (its first game), or None."""
+    try:  # e.g. "2026-12-02T05:00:00.0000000Z"; to the second is precise enough
+        start = datetime.strptime((dg.get("StartDate") or "")[:19], "%Y-%m-%dT%H:%M:%S")
+    except ValueError:
+        return None
+    return start.replace(tzinfo=timezone.utc)
+
+
+def _record_today(oprk_weight=0.0, now=None):
+    """Solve today's slates as the website shows them and save each to history.csv.
+
+    GitHub Actions cannot fetch DraftKings player data (403), so this is how new
+    lineups reach the History tab: run it before the day's first lock and commit
+    history.csv; the hourly workflow fills in actual points after the games.
+    Lineups must be recorded before lock: DraftKings later updates its averages
+    and clears injury statuses, so past slates cannot be re-solved faithfully.
+
+    Covers every single-game Showdown plus the main Classic slate whose first
+    game is today (ET) and has not started. In-Game Showdowns are skipped: they
+    score second-half stats only, which the review cannot measure. Re-running
+    replaces a slate's saved lineup until its actual points are recorded.
+    """
+    now = now or datetime.now(timezone.utc)
+    today = now.astimezone(ET).date()
+    lobby = _api_get(CONTESTS_URL)
+    saved = 0
+    for mode, dg in _slates_to_solve(lobby):
+        dg_id, start = dg["DraftGroupId"], _lobby_start(dg)
+        if dg.get("GameTypeId") in IN_GAME_SHOWDOWN_IDS or start is None or start.astimezone(ET).date() != today:
+            continue
+        if start <= now:
+            print(f"Skipping draft group {dg_id} ({_draft_group_label(dg)}): already locked.")
+            continue
+        df, dg_id, game_date = fetch_roster(mode, dg_id, lobby_data=lobby)
+        try:
+            lineup = MODES[mode](df, oprk_weight=oprk_weight)
+        except SystemExit as e:  # no feasible lineup for this slate
+            print(f"Draft group {dg_id}: {e}")
+            continue
+        _save_lineup(lineup, dg_id, game_date, oprk_weight)
+        saved += 1
+    print(f"Saved {saved} lineup(s) for {today} to {HISTORY_FILE.name}.")
+    return saved
+
+
 def _save_lineup(lineup_rows, draft_group_id, game_date, oprk_weight):
     """Save lineup to history.csv, replacing any existing entry for the same draft_group.
 
@@ -1133,10 +1179,20 @@ def main():
         action="store_true",
         help="Print accuracy summary from lineup history",
     )
+    parser.add_argument(
+        "--record",
+        action="store_true",
+        help="Solve today's open slates as the website shows them and save each to "
+             "history.csv (run before the first lock, then commit history.csv)",
+    )
     args = parser.parse_args()
 
     if args.stats:
         _show_stats()
+        return
+
+    if args.record:
+        _record_today(args.oprk_weight)
         return
 
     if args.review:

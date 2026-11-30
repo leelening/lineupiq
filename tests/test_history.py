@@ -5,6 +5,7 @@ import json
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -89,6 +90,26 @@ class HistoryTests(unittest.TestCase):
         box = self.box({('Luka Doncic', 'LAL'): 50.0}, final_teams={'LAL', 'LAC'}, games=[{'LAL', 'LAC'}])
         with patch.object(liq, '_fetch_box_scores', return_value=box):
             self.assertEqual(list(self.review().actual_fppg), ['', ''])
+
+    def test_record_saves_todays_open_slates_only(self):
+        # 2026-12-01 20:00 UTC = 3 pm ET.
+        now = datetime(2026, 12, 1, 20, 0, tzinfo=timezone.utc)
+        groups = [
+            dict(DraftGroupId=10, GameTypeId=81, GameCount=1, StartDate='2026-12-02T00:00:00.0000000Z'),   # 7 pm ET today
+            dict(DraftGroupId=11, GameTypeId=81, GameCount=1, StartDate='2026-12-01T19:00:00.0000000Z'),   # locked
+            dict(DraftGroupId=12, GameTypeId=112, GameCount=1, StartDate='2026-12-02T01:00:00.0000000Z'),  # In-Game
+            dict(DraftGroupId=13, GameTypeId=81, GameCount=1, StartDate='2026-12-03T00:00:00.0000000Z'),   # tomorrow
+            dict(DraftGroupId=20, GameTypeId=70, GameCount=5, StartDate='2026-12-02T00:00:00.0000000Z',
+                 StartDateEst='2026-12-01T19:00:00.0000000'),                                            # Classic today
+        ]
+        lobby = {'DraftGroups': [g | {'Sport': 'NBA'} for g in groups], 'Contests': []}
+        lineup = [dict(role='Util', name='P', team='MIN', salary=1000, projected_fppg=20, game_date='2026-12-01')]
+        with patch.object(liq, '_api_get', return_value=lobby), \
+             patch.object(liq, 'fetch_roster', side_effect=lambda mode, dg, lobby_data=None: (None, dg, '2026-12-01')), \
+             patch.dict(liq.MODES, {'Captain': lambda df, oprk_weight=0: lineup, 'Classic': lambda df, oprk_weight=0: lineup}), \
+             patch.object(liq, '_save_lineup') as save, contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(liq._record_today(now=now), 2)
+        self.assertEqual([c.args[1] for c in save.call_args_list], [10, 20])
 
     def test_reviewed_lineup_is_not_overwritten(self):
         self.write([dict(actual_fppg='35.5')])

@@ -91,11 +91,8 @@ def _start_time(dg):
     game's second-half In-Game Showdown (which opens after midnight ET) from a
     different game of the same teams.
     """
-    try:  # e.g. "2026-12-02T05:00:00.0000000Z"; to the second is precise enough
-        start = datetime.strptime((dg.get("StartDate") or "")[:19], "%Y-%m-%dT%H:%M:%S")
-    except ValueError:
-        return None
-    return start.isoformat() + "Z"
+    start = liq._lobby_start(dg)
+    return start.strftime("%Y-%m-%dT%H:%M:%SZ") if start else None
 
 
 def _slate_entry(lobby, mode, draft_group_id):
