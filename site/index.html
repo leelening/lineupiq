@@ -127,25 +127,38 @@
   .chip .st { color: var(--bad); font-weight: 700; }
   .pill.q { border-color: var(--bad); color: var(--bad); }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  /* Phones: each lineup row becomes two lines (name, then salary and points). */
+  /* Phones: each lineup row becomes two lines (name, then salary and points),
+     and the History pickers fit the card. */
   @media (max-width: 560px) {
     main { padding: 20px 12px 48px; }
     .card { padding: 14px; }
-    table.today thead { display: none; }
-    table.today tr {
-      display: grid; grid-template-columns: 52px auto 1fr auto; grid-template-areas: "role name name act" "role sal proj act";
-      align-items: center; column-gap: 12px; row-gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--border);
+    .picker label { display: flex; align-items: center; gap: 8px; width: 100%; }
+    .picker select { flex: 1; min-width: 0; }
+    :is(table.today, table.history) thead { display: none; }
+    :is(table.today, table.history) tr {
+      display: grid; align-items: center; column-gap: 12px; row-gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--border);
     }
-    table.today td { border: 0; padding: 0; white-space: normal; text-align: left; }
-    table.today td.role { grid-area: role; }
-    table.today td.name { grid-area: name; font-weight: 600; }
-    table.today td.sal { grid-area: sal; color: var(--muted); }
-    table.today td.proj { grid-area: proj; }
+    :is(table.today, table.history) td { border: 0; padding: 0; white-space: normal; text-align: left; }
+    :is(table.today, table.history) td.role { grid-area: role; }
+    :is(table.today, table.history) td.name { grid-area: name; font-weight: 600; }
+    :is(table.today, table.history) td.sal { grid-area: sal; color: var(--muted); }
+    :is(table.today, table.history) td.proj { grid-area: proj; }
+    :is(table.today, table.history) tr.total { border-bottom: 0; border-top: 2px solid var(--border); }
+    table.today tr { grid-template-columns: 52px auto 1fr auto; grid-template-areas: "role name name act" "role sal proj act"; }
     table.today td.proj::after { content: " pts"; color: var(--muted); }
     table.today td.act { grid-area: act; width: auto; }
     table.today td.act button { width: 36px; height: 36px; }
-    table.today tr.total { border-bottom: 0; border-top: 2px solid var(--border); }
-    table.today tr.total td { border-top: 0; }
+    /* History: "$9,800  Proj 44.6  Actual 41.0  -3.6" under the name, wrapping
+       as whole items (never mid-number) when a row is too wide. */
+    table.history tr {
+      display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px;
+      position: relative; padding-left: 64px; font-size: 14px;
+    }
+    table.history td.role { position: absolute; left: 0; top: 10px; }
+    table.history td.name { flex-basis: 100%; }
+    table.history td:is(.sal, .proj, .actual, .delta) { white-space: nowrap; }
+    table.history td.proj::before { content: "Proj "; color: var(--muted); }
+    table.history td.actual::before { content: "Actual "; color: var(--muted); }
   }
 </style>
 </head>
@@ -232,17 +245,18 @@ const BUILD = '__BUILD__';
         <td class="name">${name}<span class="team">${esc(p.team)}</span>${p.status === 'Q' ? '<span class="pill q" title="Questionable">Q</span>' : ''}${isLocked ? '<span class="pill">Locked</span>' : ''}</td>
         <td class="num sal">${fmtMoney(p.salary)}</td>
         <td class="num proj">${f1(p.projected_fppg)}</td>
-        ${withActual ? `<td class="num">${act == null ? '—' : f1(act)}</td>
-        <td class="num ${d == null ? '' : cls(d)}">${d == null ? '—' : signed(d)}</td>` : ''}${buttons}
+        ${withActual ? `<td class="num actual">${act == null ? '—' : f1(act)}</td>
+        <td class="num delta ${d == null ? '' : cls(d)}">${d == null ? '—' : signed(d)}</td>` : ''}${buttons}
       </tr>`;
     }).join('');
     const tp = L.total_projected_fppg, ta = L.total_actual_fppg;
-    return `<div class="table-wrap"><table${editable ? ' class="today"' : ''}>
+    const kind = editable ? 'today' : withActual ? 'history' : '';
+    return `<div class="table-wrap"><table${kind ? ` class="${kind}"` : ''}>
       <thead><tr><th>${isCpt ? 'Role' : 'Pos'}</th><th>Player</th><th class="num">Salary</th><th class="num">Proj</th>
       ${withActual ? '<th class="num">Actual</th><th class="num">Δ</th>' : ''}${editable ? '<th><span class="sr-only">Lock or remove</span></th>' : ''}</tr></thead>
       <tbody>${rows}
         <tr class="total"><td class="role"></td><td class="name">TOTAL</td><td class="num sal">${fmtMoney(L.total_salary)}</td><td class="num proj">${f1(tp)}</td>
-        ${withActual ? `<td class="num">${ta == null ? '—' : f1(ta)}</td><td class="num ${ta == null ? '' : cls(ta - tp)}">${ta == null ? '—' : signed(ta - tp)}</td>` : ''}${editable ? '<td class="act"></td>' : ''}</tr>
+        ${withActual ? `<td class="num actual">${ta == null ? '—' : f1(ta)}</td><td class="num delta ${ta == null ? '' : cls(ta - tp)}">${ta == null ? '—' : signed(ta - tp)}</td>` : ''}${editable ? '<td class="act"></td>' : ''}</tr>
       </tbody></table></div>`;
   }
 
