@@ -6,3 +6,6 @@ __pycache__/
 
 # Site build output
 _site/
+
+# Node (optimizer tests)
+node_modules/

@@ -4,7 +4,7 @@ import logging
 import argparse
 import re
 import unicodedata
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -868,7 +868,7 @@ def _review():
             norm_box = norm_cache.get((league, gd), {})
             fp = norm_box.get((_normalize_name(name), team))
         if fp is None:
-            for (bname, bteam), bfp in box.items():
+            for (bname, _team), bfp in box.items():
                 if bname == name or _normalize_name(bname) == _normalize_name(name):
                     fp = bfp
                     break

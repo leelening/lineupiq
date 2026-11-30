@@ -1,0 +1,610 @@
+{
+ "draftStats": [
+  {
+   "id": 219,
+   "abbr": "FPPG",
+   "name": "Fantasy Points Per Game"
+  }
+ ],
+ "competitions": [
+  {
+   "competitionId": 1,
+   "startTime": "2026-01-16T00:00:00.0000000Z"
+  }
+ ],
+ "draftables": [
+  {
+   "displayName": "BOS 0",
+   "position": "G",
+   "salary": 11400,
+   "teamAbbreviation": "BOS",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "70.6"
+    }
+   ]
+  },
+  {
+   "displayName": "BOS 0",
+   "position": "G",
+   "salary": 7600,
+   "teamAbbreviation": "BOS",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "70.6"
+    }
+   ]
+  },
+  {
+   "displayName": "BOS 1",
+   "position": "G",
+   "salary": 17700,
+   "teamAbbreviation": "BOS",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "94.2"
+    }
+   ]
+  },
+  {
+   "displayName": "BOS 1",
+   "position": "G",
+   "salary": 11800,
+   "teamAbbreviation": "BOS",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "94.2"
+    }
+   ]
+  },
+  {
+   "displayName": "BOS 2",
+   "position": "G",
+   "salary": 12600,
+   "teamAbbreviation": "BOS",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "77.8"
+    }
+   ]
+  },
+  {
+   "displayName": "BOS 2",
+   "position": "G",
+   "salary": 8400,
+   "teamAbbreviation": "BOS",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "77.8"
+    }
+   ]
+  },
+  {
+   "displayName": "BOS 3",
+   "position": "G",
+   "salary": 6600,
+   "teamAbbreviation": "BOS",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "31.2"
+    }
+   ]
+  },
+  {
+   "displayName": "BOS 3",
+   "position": "G",
+   "salary": 4400,
+   "teamAbbreviation": "BOS",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "31.2"
+    }
+   ]
+  },
+  {
+   "displayName": "BOS 4",
+   "position": "G",
+   "salary": 12600,
+   "teamAbbreviation": "BOS",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "67.4"
+    }
+   ]
+  },
+  {
+   "displayName": "BOS 4",
+   "position": "G",
+   "salary": 8400,
+   "teamAbbreviation": "BOS",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "67.4"
+    }
+   ]
+  },
+  {
+   "displayName": "BOS 5",
+   "position": "G",
+   "salary": 14700,
+   "teamAbbreviation": "BOS",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "88.6"
+    }
+   ]
+  },
+  {
+   "displayName": "BOS 5",
+   "position": "G",
+   "salary": 9800,
+   "teamAbbreviation": "BOS",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "88.6"
+    }
+   ]
+  },
+  {
+   "displayName": "BOS 6",
+   "position": "G",
+   "salary": 4800,
+   "teamAbbreviation": "BOS",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "25.4"
+    }
+   ]
+  },
+  {
+   "displayName": "BOS 6",
+   "position": "G",
+   "salary": 3200,
+   "teamAbbreviation": "BOS",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "25.4"
+    }
+   ]
+  },
+  {
+   "displayName": "BOS 7",
+   "position": "G",
+   "salary": 5700,
+   "teamAbbreviation": "BOS",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "25.8"
+    }
+   ]
+  },
+  {
+   "displayName": "BOS 7",
+   "position": "G",
+   "salary": 3800,
+   "teamAbbreviation": "BOS",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "25.8"
+    }
+   ]
+  },
+  {
+   "displayName": "BOS 8",
+   "position": "G",
+   "salary": 16200,
+   "teamAbbreviation": "BOS",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "92.2"
+    }
+   ]
+  },
+  {
+   "displayName": "BOS 8",
+   "position": "G",
+   "salary": 10800,
+   "teamAbbreviation": "BOS",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "92.2"
+    }
+   ]
+  },
+  {
+   "displayName": "BOS 9",
+   "position": "G",
+   "salary": 14400,
+   "teamAbbreviation": "BOS",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "92.8"
+    }
+   ]
+  },
+  {
+   "displayName": "BOS 9",
+   "position": "G",
+   "salary": 9600,
+   "teamAbbreviation": "BOS",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "92.8"
+    }
+   ]
+  },
+  {
+   "displayName": "DET 0",
+   "position": "G",
+   "salary": 11400,
+   "teamAbbreviation": "DET",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "36.4"
+    }
+   ]
+  },
+  {
+   "displayName": "DET 0",
+   "position": "G",
+   "salary": 7600,
+   "teamAbbreviation": "DET",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "36.4"
+    }
+   ]
+  },
+  {
+   "displayName": "DET 1",
+   "position": "G",
+   "salary": 14700,
+   "teamAbbreviation": "DET",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "46.8"
+    }
+   ]
+  },
+  {
+   "displayName": "DET 1",
+   "position": "G",
+   "salary": 9800,
+   "teamAbbreviation": "DET",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "46.8"
+    }
+   ]
+  },
+  {
+   "displayName": "DET 2",
+   "position": "G",
+   "salary": 14700,
+   "teamAbbreviation": "DET",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "35.6"
+    }
+   ]
+  },
+  {
+   "displayName": "DET 2",
+   "position": "G",
+   "salary": 9800,
+   "teamAbbreviation": "DET",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "35.6"
+    }
+   ]
+  },
+  {
+   "displayName": "DET 3",
+   "position": "G",
+   "salary": 12900,
+   "teamAbbreviation": "DET",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "32.0"
+    }
+   ]
+  },
+  {
+   "displayName": "DET 3",
+   "position": "G",
+   "salary": 8600,
+   "teamAbbreviation": "DET",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "32.0"
+    }
+   ]
+  },
+  {
+   "displayName": "DET 4",
+   "position": "G",
+   "salary": 3600,
+   "teamAbbreviation": "DET",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "9.4"
+    }
+   ]
+  },
+  {
+   "displayName": "DET 4",
+   "position": "G",
+   "salary": 2400,
+   "teamAbbreviation": "DET",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "9.4"
+    }
+   ]
+  },
+  {
+   "displayName": "DET 5",
+   "position": "G",
+   "salary": 7500,
+   "teamAbbreviation": "DET",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "23.4"
+    }
+   ]
+  },
+  {
+   "displayName": "DET 5",
+   "position": "G",
+   "salary": 5000,
+   "teamAbbreviation": "DET",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "23.4"
+    }
+   ]
+  },
+  {
+   "displayName": "DET 6",
+   "position": "G",
+   "salary": 17700,
+   "teamAbbreviation": "DET",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "52.4"
+    }
+   ]
+  },
+  {
+   "displayName": "DET 6",
+   "position": "G",
+   "salary": 11800,
+   "teamAbbreviation": "DET",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "52.4"
+    }
+   ]
+  },
+  {
+   "displayName": "DET 7",
+   "position": "G",
+   "salary": 11400,
+   "teamAbbreviation": "DET",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "35.4"
+    }
+   ]
+  },
+  {
+   "displayName": "DET 7",
+   "position": "G",
+   "salary": 7600,
+   "teamAbbreviation": "DET",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "35.4"
+    }
+   ]
+  },
+  {
+   "displayName": "DET 8",
+   "position": "G",
+   "salary": 6600,
+   "teamAbbreviation": "DET",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "20.0"
+    }
+   ]
+  },
+  {
+   "displayName": "DET 8",
+   "position": "G",
+   "salary": 4400,
+   "teamAbbreviation": "DET",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "20.0"
+    }
+   ]
+  },
+  {
+   "displayName": "DET 9",
+   "position": "G",
+   "salary": 15000,
+   "teamAbbreviation": "DET",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "41.2"
+    }
+   ]
+  },
+  {
+   "displayName": "DET 9",
+   "position": "G",
+   "salary": 10000,
+   "teamAbbreviation": "DET",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "41.2"
+    }
+   ]
+  },
+  {
+   "displayName": "Star Out",
+   "position": "F",
+   "salary": 4500,
+   "teamAbbreviation": "DET",
+   "status": "OUT",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "80.0"
+    }
+   ]
+  },
+  {
+   "displayName": "Star Out",
+   "position": "F",
+   "salary": 3000,
+   "teamAbbreviation": "DET",
+   "status": "OUT",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "80.0"
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "mode": "Captain",
+  "total_projected_fppg": 441.9,
+  "players": 6
+ }
+}

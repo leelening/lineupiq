@@ -1,0 +1,297 @@
+// LineupIQ optimizer for the browser: a port of the Classic and Captain models
+// in main.py, solved with HiGHS compiled to WebAssembly. Pure functions; the
+// caller passes in a loaded HiGHS instance, so the page and the Node tests
+// (tests/optimizer.test.js) share this file.
+
+export const SALARY_CAP = 50_000;
+const POSITIONS = ["PG", "SG", "SF", "PF", "C"];
+// Classic roster: 8 named slots, each filled by exactly one eligible player.
+export const ROSTER_SLOTS = {
+  PG: ["PG"], SG: ["SG"], SF: ["SF"], PF: ["PF"], C: ["C"],
+  G: ["PG", "SG"], F: ["SF", "PF"], UTIL: POSITIONS,
+};
+// Classic lineups need players from at least 2 games; Showdown from 2 teams.
+const CLASSIC_MIN_GAMES = 2;
+const CAPTAIN_MIN_TEAMS = 2;
+const EXCLUDED_STATUSES = new Set(["OUT", "Q"]);
+// Showdowns of the same teams starting this close together cover one game: a
+// late tip's second-half In-Game Showdown opens after midnight ET.
+const SAME_GAME_WINDOW_MS = 12 * 60 * 60 * 1000;
+
+export const draftablesUrl = id =>
+  `https://api.draftkings.com/draftgroups/v1/draftgroups/${id}/draftables`;
+
+/** The slate has no feasible lineup (main.py signals this with sys.exit). */
+export class NoLineupError extends Error {}
+
+// ── Parsing DraftKings draftables ──────────────────────────────────────────
+
+/** "2026-12-02T05:00:00.0000000Z" -> Date. DraftKings sends 7 fractional
+ * digits, which Date.parse does not reliably accept, so parse to the second. */
+export function parseUtc(s) {
+  const m = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})/.exec(s || "");
+  const d = m ? new Date(m[1] + "Z") : null;
+  return d && !isNaN(d) ? d : null;
+}
+
+const ET_DATE = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit",
+});
+const etDate = d => ET_DATE.format(d); // YYYY-MM-DD
+
+/** competitionId -> game date (ET), plus the most common date as a fallback. */
+function competitionDates(data) {
+  const compDates = new Map(), counts = new Map();
+  for (const c of data.competitions || []) {
+    const start = parseUtc(c.startTime);
+    if (!start) continue;
+    const d = etDate(start);
+    if (c.competitionId != null) compDates.set(c.competitionId, d);
+    counts.set(d, (counts.get(d) || 0) + 1);
+  }
+  let fallback = null, best = 0;
+  for (const [d, n] of counts) if (n > best) [fallback, best] = [d, n];
+  return { compDates, fallback: fallback || etDate(new Date()) };
+}
+
+const toNumber = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
+
+function extractFppg(attrs, fppgId) {
+  if (fppgId != null) {
+    const a = attrs.find(a => a.id === fppgId);
+    return a ? toNumber(a.value ?? 0) : 0;
+  }
+  for (const a of attrs) {
+    if (a.sortValue != null && Number.isFinite(Number(a.sortValue))) return Number(a.sortValue);
+  }
+  return 0;
+}
+
+const firstByName = rows => {
+  const seen = new Set();
+  return rows.filter(r => !seen.has(r.name) && seen.add(r.name));
+};
+
+/** Player entries from a draftables response, minus OUT/Q players. */
+export function parsePlayers(data, mode) {
+  const draftables = data.draftables || [];
+  const fppgId = (data.draftStats || []).find(s => String(s.abbr || "").toUpperCase() === "FPPG")?.id ?? null;
+  const { compDates, fallback } = competitionDates(data);
+
+  // Showdown lists each player twice: CPT (1.5x salary) and UTIL (base salary).
+  const minSalary = new Map();
+  if (mode === "Captain") {
+    for (const p of draftables) {
+      const name = p.displayName ?? "", sal = p.salary ?? 0;
+      if (!minSalary.has(name) || sal < minSalary.get(name)) minSalary.set(name, sal);
+    }
+  }
+  const all = draftables.map(p => {
+    const name = p.displayName ?? "", salary = p.salary ?? 0;
+    return {
+      name, salary,
+      position: p.position ?? "",
+      fppg: extractFppg(p.draftStatAttributes || [], fppgId),
+      rosterPosition: minSalary.size && salary > (minSalary.get(name) ?? salary) ? "CPT" : "UTIL",
+      team: p.teamAbbreviation ?? "",
+      status: p.status ?? "None",
+      gameDate: compDates.get(p.competitionId) ?? fallback,
+      gameId: p.competitionId ?? null,
+    };
+  });
+  const players = all.filter(p => !EXCLUDED_STATUSES.has(p.status));
+  const log = firstByName(all.filter(p => EXCLUDED_STATUSES.has(p.status)))
+    .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
+    .map(p => `  Excluding ${p.name} (${p.status})`);
+  log.push(`Loaded ${players.length} player entries (${all.length - players.length} excluded as OUT/Q).`);
+  return { players, gameDate: fallback, log };
+}
+
+/** 'NYK @ LAC' for one game, 'ATL, BOS, ...' otherwise. */
+function teamsLabel(players) {
+  const abbrevs = [...new Set(players.map(p => p.team).filter(Boolean))].sort();
+  if (!abbrevs.length) return null;
+  return abbrevs.length === 2 ? `${abbrevs[0]} @ ${abbrevs[1]}` : abbrevs.join(", ");
+}
+
+/** Python's round(x, 1): nearest by exact value, exact ties to even. */
+export function round1(x) {
+  const tie = Number.isInteger(x * 4) && Math.abs((x * 10) % 1) === 0.5;
+  return tie ? (2 * Math.round((x * 10) / 2)) / 10 : Number(x.toFixed(1));
+}
+
+// ── Models (CPLEX LP text for HiGHS) ───────────────────────────────────────
+
+const fmt = v => String(Math.round(v * 1e6) / 1e6);
+const terms = ts =>
+  ts.map(([c, v], k) => `${k && k % 8 === 0 ? "\n  " : ""}${c < 0 ? "-" : "+"} ${fmt(Math.abs(c))} ${v}`).join(" ");
+
+function lpText(objective, constraints, binaries) {
+  const rows = [];
+  for (let k = 0; k < binaries.length; k += 12) rows.push(" " + binaries.slice(k, k + 12).join(" "));
+  return [
+    "Maximize", ` obj: ${terms(objective)}`,
+    "Subject To", ...constraints.map(([name, ts, op, rhs]) => ` ${name}: ${terms(ts)} ${op} ${fmt(rhs)}`),
+    "Binary", ...rows,
+    "End",
+  ].join("\n");
+}
+
+/** Solve and return a predicate telling whether a binary variable is set. */
+function run(highs, lp) {
+  const r = highs.solve(lp, { output_flag: false });
+  if (r.Status !== "Optimal") throw new NoLineupError(`No feasible lineup found (status: ${r.Status}).`);
+  return name => (r.Columns[name]?.Primal ?? 0) > 0.5;
+}
+
+/** Showdown: 1 Captain (1.5x salary and points) + 5 Util, $50k cap. */
+export function captainLineup(highs, players) {
+  const pool = firstByName(players.filter(p => p.rosterPosition === "UTIL"));
+  if (!pool.length) throw new NoLineupError("No UTIL players in roster; cannot build Captain lineup.");
+  const I = pool.map((_, i) => i);
+  const both = i => [[1, `u${i}`], [1, `c${i}`]];
+  const constraints = [
+    ["cap", I.flatMap(i => [[pool[i].salary, `u${i}`], [1.5 * pool[i].salary, `c${i}`]]), "<=", SALARY_CAP],
+    ["nutil", I.map(i => [1, `u${i}`]), "=", 5],
+    ["ncpt", I.map(i => [1, `c${i}`]), "=", 1],
+    ...I.map(i => [`one${i}`, both(i), "<=", 1]),
+  ];
+  // At least CAPTAIN_MIN_TEAMS teams: no single team may fill every slot.
+  const teams = [...new Set(pool.map(p => p.team))];
+  if (teams.length >= CAPTAIN_MIN_TEAMS) {
+    teams.forEach((t, k) => constraints.push(
+      [`team${k}`, I.filter(i => pool[i].team === t).flatMap(both), "<=", 6 - (CAPTAIN_MIN_TEAMS - 1)]));
+  }
+  const picked = run(highs, lpText(
+    I.flatMap(i => [[pool[i].fppg, `u${i}`], [1.5 * pool[i].fppg, `c${i}`]]),
+    constraints,
+    I.flatMap(i => [`u${i}`, `c${i}`]),
+  ));
+  const row = (p, role, k) => ({
+    role, name: p.name, team: p.team, salary: Math.trunc(k * p.salary),
+    projected_fppg: round1(k * p.fppg), game_date: p.gameDate,
+  });
+  return [
+    ...I.filter(i => picked(`c${i}`)).map(i => row(pool[i], "Captain", 1.5)),
+    ...I.filter(i => picked(`u${i}`)).map(i => row(pool[i], "Util", 1)),
+  ];
+}
+
+const hasPosition = (positions, pos) => String(positions).split("/").includes(pos);
+
+/** Classic: PG, SG, SF, PF, C, G, F, UTIL under a $50k cap, 2+ games. */
+export function classicLineup(highs, players) {
+  const pool = firstByName(players).filter(p => POSITIONS.some(pos => hasPosition(p.position, pos)));
+  if (!pool.length) throw new NoLineupError("No players with recognized positions; cannot build Classic lineup.");
+  const SLOTS = Object.keys(ROSTER_SLOTS);
+  const I = pool.map((_, i) => i);
+  const slotsOf = I.map(i => SLOTS.filter(s => ROSTER_SLOTS[s].some(pos => hasPosition(pool[i].position, pos))));
+  for (const s of SLOTS) {
+    if (!I.some(i => slotsOf[i].includes(s))) {
+      throw new NoLineupError(`No players eligible for roster slot ${s}; cannot build a valid Classic lineup.`);
+    }
+  }
+  const y = (i, s) => `y${i}_${s}`;
+  const constraints = [
+    ["cap", I.map(i => [pool[i].salary, `x${i}`]), "<=", SALARY_CAP],
+    ["count", I.map(i => [1, `x${i}`]), "=", SLOTS.length],
+    // Each slot is filled by exactly one player; each picked player fills one slot.
+    ...SLOTS.map(s => [`slot_${s}`, I.filter(i => slotsOf[i].includes(s)).map(i => [1, y(i, s)]), "=", 1]),
+    ...I.map(i => [`link${i}`, [...slotsOf[i].map(s => [1, y(i, s)]), [-1, `x${i}`]], "=", 0]),
+  ];
+  // At least CLASSIC_MIN_GAMES games: no single game may fill every slot.
+  const games = [...new Set(pool.map(p => p.gameId).filter(g => g != null))];
+  if (games.length >= CLASSIC_MIN_GAMES) {
+    games.forEach((g, k) => constraints.push(
+      [`game${k}`, I.filter(i => pool[i].gameId === g).map(i => [1, `x${i}`]), "<=", SLOTS.length - (CLASSIC_MIN_GAMES - 1)]));
+  }
+  const picked = run(highs, lpText(
+    I.map(i => [pool[i].fppg, `x${i}`]),
+    constraints,
+    [...I.map(i => `x${i}`), ...I.flatMap(i => slotsOf[i].map(s => y(i, s)))],
+  ));
+  const slotOf = new Map();
+  for (const i of I) for (const s of slotsOf[i]) if (picked(y(i, s))) slotOf.set(i, s);
+  return I.filter(i => picked(`x${i}`))
+    .sort((a, b) => SLOTS.indexOf(slotOf.get(a)) - SLOTS.indexOf(slotOf.get(b)))
+    .map(i => ({
+      role: slotOf.get(i), name: pool[i].name, team: pool[i].team, salary: pool[i].salary,
+      projected_fppg: round1(pool[i].fppg), game_date: pool[i].gameDate,
+    }));
+}
+
+// ── All of today's slates ──────────────────────────────────────────────────
+
+/** Whether two {teams, start, date} keys are one game: same teams, starting
+ * within SAME_GAME_WINDOW_MS (same date if a start time is unknown). */
+function sameGame(a, b) {
+  if (a.teams.size !== b.teams.size || [...a.teams].some(t => !b.teams.has(t))) return false;
+  if (a.start && b.start) return Math.abs(a.start - b.start) <= SAME_GAME_WINDOW_MS;
+  return a.date === b.date;
+}
+
+/** The page's entry for one solved slate (rendered by slateCard in index.html). */
+function solveSlate(highs, slate, prepared) {
+  const { players, gameDate, log } = prepared;
+  const lineup = slate.mode === "Captain" ? captainLineup(highs, players) : classicLineup(highs, players);
+  return {
+    status: "ok",
+    mode: slate.mode,
+    game_date: gameDate,
+    draft_group: slate.draft_group,
+    slate: slate.slate,
+    game_count: slate.game_count,
+    teams: teamsLabel(players),
+    lobby_url: slate.lobby_url,
+    salary_cap: SALARY_CAP,
+    total_salary: lineup.reduce((t, p) => t + p.salary, 0),
+    total_projected_fppg: round1(lineup.reduce((t, p) => t + p.projected_fppg, 0)),
+    player_pool: new Set(players.map(p => p.name)).size,
+    lineup,
+    log: log.join("\n"),
+  };
+}
+
+/**
+ * Solve every slate from data/slates.json. getDraftables(draftGroupId) returns
+ * a draftables response (all are requested at once); onProgress(k, n, slate)
+ * may return a promise, e.g. to let the page repaint between solves. A slate
+ * that fails does not block the rest; Showdowns repeating an earlier game are
+ * skipped. Results are sorted by game date, Classic after Showdowns.
+ */
+export async function solveAll(highs, slates, getDraftables, onProgress = () => {}) {
+  const fetched = slates.map(s => Promise.resolve()
+    .then(() => getDraftables(s.draft_group))
+    .then(data => ({ data }), error => ({ error })));
+  const results = [], seen = [];
+  for (const [k, s] of slates.entries()) {
+    await onProgress(k, slates.length, s);
+    const base = { mode: s.mode, draft_group: s.draft_group, slate: s.slate, lobby_url: s.lobby_url };
+    const { data, error } = await fetched[k];
+    if (error) {
+      results.push({ ...base, status: "error", message: error.message || String(error) });
+      continue;
+    }
+    try {
+      const prepared = parsePlayers(data, s.mode);
+      if (s.mode === "Captain") {
+        const teams = new Set(prepared.players.map(p => p.team).filter(Boolean));
+        if (teams.size) {
+          const game = { teams, start: parseUtc(s.start_time), date: prepared.gameDate };
+          if (seen.some(g => sameGame(game, g))) continue;
+          seen.push(game);
+        }
+      }
+      results.push(solveSlate(highs, s, prepared));
+    } catch (e) {
+      const known = e instanceof NoLineupError;
+      if (!known) console.error(e);
+      results.push({ ...base, status: known ? "no_lineup" : "error", message: e.message || String(e) });
+    }
+  }
+  const key = r => [r.game_date || "9999", r.mode === "Classic"];
+  return results.sort((a, b) => {
+    const [da, ca] = key(a), [db, cb] = key(b);
+    return da < db ? -1 : da > db ? 1 : ca - cb;
+  });
+}

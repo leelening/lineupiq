@@ -13,7 +13,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LineupIQ — Optimal DraftKings NBA Lineups</title>
-<meta name="description" content="Salary-cap-optimal DraftKings NBA lineups, solved daily with mixed-integer programming, with projected-vs-actual history.">
+<meta name="description" content="Salary-cap-optimal DraftKings NBA lineups, solved live in your browser with mixed-integer programming, with projected-vs-actual history.">
 <style>
   :root {
     --bg: #0f1115; --panel: #171a21; --panel-2: #1e222b; --text: #e8eaf0; --muted: #8b93a7;
@@ -97,11 +97,11 @@
     <button role="tab" id="tab-history" aria-selected="false">History</button>
   </nav>
 
-  <section id="today" class="card"><div class="empty">Loading today's lineup…</div></section>
+  <section id="today" class="card"><div class="empty">Loading today's slates…</div></section>
   <section id="history" class="card" hidden><div class="empty">Loading history…</div></section>
 
   <footer>
-    DraftKings NBA lineup optimizer — binary integer program (max projected FPPG, $50k cap) solved daily by GitHub Actions.
+    DraftKings NBA lineup optimizer — binary integer program (max projected FPPG, $50k cap) solved live in your browser with <a href="https://highs.dev/">HiGHS</a>, from DraftKings' current player pool.
     <a href="https://github.com/leelening/lineupiq">Source on GitHub</a>.
     For entertainment only; projections are DraftKings FPPG averages, not guarantees.
     <div style="margin-top:8px">&copy; 2022&ndash;<span id="year">2026</span> <a href="https://lening.li">Lening Li</a>. Released under the <a href="https://github.com/leelening/lineupiq/blob/main/LICENSE">MIT License</a>.</div>
@@ -109,7 +109,9 @@
   </footer>
 </main>
 
-<script>
+<script type="module">
+import { draftablesUrl, solveAll } from './optimizer.js';
+
 (async function () {
   const $ = id => document.getElementById(id);
   $('year').textContent = new Date().getFullYear();
@@ -157,20 +159,63 @@
   }
 
   // ── Today ─────────────────────────────────────────────────────────────
+  // GitHub Actions publishes today's slate list (data/slates.json). DraftKings
+  // rejects player requests from Actions, but its draftables API allows
+  // cross-origin reads, so each slate's players are fetched here and solved
+  // in the browser with HiGHS (WebAssembly).
+  const HIGHS_VERSION = '1.15.4';  // keep in sync with package.json
+  const HIGHS_BASE = `https://cdn.jsdelivr.net/npm/highs@${HIGHS_VERSION}/build/`;
+  const ET_TIME = { timeZone: 'America/New_York', dateStyle: 'medium', timeStyle: 'short' };
+
+  async function getDraftables(id) {
+    // A plain GET with no custom headers, so the browser sends no preflight.
+    const r = await fetch(draftablesUrl(id));
+    if (!r.ok) throw new Error(`DraftKings returned HTTP ${r.status}`);
+    return r.json();
+  }
+
+  function slateCard(S) {
+    const slate = [S.slate, S.teams].filter(Boolean).join(' — ');
+    if (S.status !== 'ok') {
+      return `<section class="slate"><h2>${esc(S.mode)} · ${esc(slate)}</h2>
+        <p class="sublabel">No lineup: ${esc(S.message)} · draft group ${esc(S.draft_group)}</p></section>`;
+    }
+    return `<section class="slate">
+      <h2>${esc(S.mode)} · ${esc(slate)}</h2>
+      <div class="meta">
+        <div><div class="k">Mode</div><div class="v">${esc(S.mode)}</div></div>
+        <div><div class="k">Game date</div><div class="v">${esc(S.game_date)}</div></div>
+        <div><div class="k">Projected FPPG</div><div class="v good">${f1(S.total_projected_fppg)}</div></div>
+        <div><div class="k">Salary used</div><div class="v">${fmtMoney(S.total_salary)} <span class="tag">/ ${fmtMoney(S.salary_cap)}</span></div></div>
+      </div>
+      <p class="sublabel">Slate: ${esc(slate)} · draft group ${esc(S.draft_group)} · ${S.player_pool} eligible players</p>
+      ${lineupTable(S, false)}
+      <a class="btn" href="${esc(S.lobby_url)}" target="_blank" rel="noopener">Open slate on DraftKings ↗</a>
+      ${S.log ? `<details><summary>Solver log</summary><pre>${esc(S.log)}</pre></details>` : ''}
+      </section>`;
+  }
+
+  function emptyToday(title, message, bad) {
+    $('today').innerHTML = `<div class="empty">
+      <strong${bad ? ' class="bad"' : ''}>${esc(title)}</strong>${esc(message)}<br><br>
+      <a href="#history" id="goto-history">Browse past lineups →</a></div>`;
+    $('goto-history').onclick = e => { e.preventDefault(); showTab('history'); };
+  }
+
   async function renderToday() {
     const el = $('today'), gen = $('generated');
+    const progress = html => { el.innerHTML = `<div class="empty">${html}</div>`; };
     let data;
     try {
-      const r = await fetch('data/lineup.json?_=' + Date.now());
+      const r = await fetch('data/slates.json?_=' + Date.now());
       if (!r.ok) throw new Error('HTTP ' + r.status);
       data = await r.json();
     } catch (e) {
-      el.innerHTML = `<div class="empty"><strong class="bad">Could not load lineup data</strong>${esc(e.message)}</div>`;
+      el.innerHTML = `<div class="empty"><strong class="bad">Could not load today's slates</strong>${esc(e.message)}</div>`;
       gen.textContent = ''; return;
     }
     if (data.generated_at) {
-      gen.textContent = 'Updated ' + new Date(data.generated_at).toLocaleString('en-US',
-        { timeZone: 'America/New_York', dateStyle: 'medium', timeStyle: 'short' }) + ' ET';
+      gen.textContent = 'Slates as of ' + new Date(data.generated_at).toLocaleString('en-US', ET_TIME) + ' ET';
     }
     if (data.tool && data.tool.version) {
       const t = data.tool;
@@ -180,36 +225,31 @@
         (link ? ` · ${link}` : '');
     }
     if (data.status !== 'ok') {
-      el.innerHTML = `<div class="empty">
-        <strong>${data.status === 'error' ? 'Build error' : 'No lineup today'}</strong>
-        ${esc(data.message)}<br><br>
-        <a href="#history" id="goto-history">Browse past lineups →</a></div>`;
-      $('goto-history').onclick = e => { e.preventDefault(); showTab('history'); };
+      emptyToday(data.status === 'error' ? 'Build error' : 'No lineup today', data.message, data.status === 'error');
       return;
     }
-    // Older builds wrote a single slate at the top level.
-    const slates = data.slates || [data];
-    const card = (S) => {
-      const slate = [S.slate, S.teams].filter(Boolean).join(' — ');
-      if (S.status !== 'ok') {
-        return `<section class="slate"><h2>${esc(S.mode)} · ${esc(slate)}</h2>
-          <p class="sublabel">No lineup: ${esc(S.message)} · draft group ${esc(S.draft_group)}</p></section>`;
-      }
-      return `<section class="slate">
-      <h2>${esc(S.mode)} · ${esc(slate)}</h2>
-      <div class="meta">
-        <div><div class="k">Mode</div><div class="v">${esc(S.mode)}</div></div>
-        <div><div class="k">Game date</div><div class="v">${esc(S.game_date)}</div></div>
-        <div><div class="k">Projected FPPG</div><div class="v good">${f1(S.total_projected_fppg)}</div></div>
-        <div><div class="k">Salary used</div><div class="v">${fmtMoney(S.total_salary)} <span class="tag">/ ${fmtMoney(S.salary_cap)}</span></div></div>
-      </div>
-      <p class="sublabel">Slate: ${esc(slate)} · draft group ${esc(S.draft_group)} · ${S.player_pool} eligible players${S.oprk_weight ? ' · OPRK weight ' + S.oprk_weight : ''}</p>
-      ${lineupTable(S, false)}
-      <a class="btn" href="${esc(S.lobby_url)}" target="_blank" rel="noopener">Open slate on DraftKings ↗</a>
-      ${S.log ? `<details><summary>Solver log</summary><pre>${esc(S.log)}</pre></details>` : ''}
-      </section>`;
-    };
-    el.innerHTML = slates.map(card).join('');
+
+    let highs;
+    try {
+      progress('Loading the solver…');
+      const { default: loadHighs } = await import(HIGHS_BASE + 'highs.mjs');
+      highs = await loadHighs({ locateFile: file => HIGHS_BASE + file });
+    } catch (e) {
+      el.innerHTML = `<div class="empty"><strong class="bad">Could not load the solver</strong>${esc(e.message)}</div>`;
+      return;
+    }
+
+    const results = await solveAll(highs, data.slates, getDraftables, (k, n, S) => {
+      progress(`Solving slate ${k + 1} of ${n}…<br><span class="tag">${esc(S.slate)}</span>`);
+      return new Promise(r => setTimeout(r, 20));  // let the progress text paint
+    });
+    if (!results.some(r => r.status === 'ok')) {
+      const failed = results.some(r => r.status === 'error');
+      emptyToday(failed ? 'Could not load lineups' : 'No lineup today',
+        results.map(r => r.message).join('; ') || 'No lineup available today.', failed);
+      return;
+    }
+    el.innerHTML = results.map(slateCard).join('');
   }
 
   // ── History ───────────────────────────────────────────────────────────

@@ -1,0 +1,744 @@
+{
+ "draftStats": [
+  {
+   "id": 219,
+   "abbr": "FPPG",
+   "name": "Fantasy Points Per Game"
+  }
+ ],
+ "competitions": [
+  {
+   "competitionId": 1,
+   "startTime": "2026-01-16T00:00:00.0000000Z"
+  },
+  {
+   "competitionId": 2,
+   "startTime": "2026-01-16T00:30:00.0000000Z"
+  },
+  {
+   "competitionId": 3,
+   "startTime": "2026-01-16T03:00:00.0000000Z"
+  }
+ ],
+ "draftables": [
+  {
+   "displayName": "BOS PG 0",
+   "position": "PG",
+   "salary": 7100,
+   "teamAbbreviation": "BOS",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "77.0"
+    }
+   ]
+  },
+  {
+   "displayName": "BOS SG 1",
+   "position": "SG",
+   "salary": 8000,
+   "teamAbbreviation": "BOS",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "78.0"
+    }
+   ]
+  },
+  {
+   "displayName": "BOS SF 2",
+   "position": "SF",
+   "salary": 3900,
+   "teamAbbreviation": "BOS",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "40.5"
+    }
+   ]
+  },
+  {
+   "displayName": "BOS PF 3",
+   "position": "PF",
+   "salary": 4200,
+   "teamAbbreviation": "BOS",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "36.6"
+    }
+   ]
+  },
+  {
+   "displayName": "BOS C 4",
+   "position": "C",
+   "salary": 3700,
+   "teamAbbreviation": "BOS",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "39.6"
+    }
+   ]
+  },
+  {
+   "displayName": "BOS PG/SG 5",
+   "position": "PG/SG",
+   "salary": 5700,
+   "teamAbbreviation": "BOS",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "42.7"
+    }
+   ]
+  },
+  {
+   "displayName": "BOS SF/PF 6",
+   "position": "SF/PF",
+   "salary": 8500,
+   "teamAbbreviation": "BOS",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "75.6"
+    }
+   ]
+  },
+  {
+   "displayName": "BOS C 7",
+   "position": "C",
+   "salary": 6000,
+   "teamAbbreviation": "BOS",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "46.2"
+    }
+   ]
+  },
+  {
+   "displayName": "DET PG 0",
+   "position": "PG",
+   "salary": 8400,
+   "teamAbbreviation": "DET",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "63.7"
+    }
+   ]
+  },
+  {
+   "displayName": "DET SG 1",
+   "position": "SG",
+   "salary": 10200,
+   "teamAbbreviation": "DET",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "79.7"
+    }
+   ]
+  },
+  {
+   "displayName": "DET SF 2",
+   "position": "SF",
+   "salary": 5800,
+   "teamAbbreviation": "DET",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "56.1"
+    }
+   ]
+  },
+  {
+   "displayName": "DET PF 3",
+   "position": "PF",
+   "salary": 10400,
+   "teamAbbreviation": "DET",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "112.8"
+    }
+   ]
+  },
+  {
+   "displayName": "DET C 4",
+   "position": "C",
+   "salary": 10300,
+   "teamAbbreviation": "DET",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "98.0"
+    }
+   ]
+  },
+  {
+   "displayName": "DET PG/SG 5",
+   "position": "PG/SG",
+   "salary": 3600,
+   "teamAbbreviation": "DET",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "39.4"
+    }
+   ]
+  },
+  {
+   "displayName": "DET SF/PF 6",
+   "position": "SF/PF",
+   "salary": 3500,
+   "teamAbbreviation": "DET",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "32.9"
+    }
+   ]
+  },
+  {
+   "displayName": "DET C 7",
+   "position": "C",
+   "salary": 4700,
+   "teamAbbreviation": "DET",
+   "status": "None",
+   "competitionId": 1,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "39.6"
+    }
+   ]
+  },
+  {
+   "displayName": "NYK PG 0",
+   "position": "PG",
+   "salary": 4800,
+   "teamAbbreviation": "NYK",
+   "status": "None",
+   "competitionId": 2,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "22.4"
+    }
+   ]
+  },
+  {
+   "displayName": "NYK SG 1",
+   "position": "SG",
+   "salary": 10300,
+   "teamAbbreviation": "NYK",
+   "status": "None",
+   "competitionId": 2,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "43.8"
+    }
+   ]
+  },
+  {
+   "displayName": "NYK SF 2",
+   "position": "SF",
+   "salary": 5300,
+   "teamAbbreviation": "NYK",
+   "status": "None",
+   "competitionId": 2,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "20.5"
+    }
+   ]
+  },
+  {
+   "displayName": "NYK PF 3",
+   "position": "PF",
+   "salary": 10300,
+   "teamAbbreviation": "NYK",
+   "status": "None",
+   "competitionId": 2,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "50.0"
+    }
+   ]
+  },
+  {
+   "displayName": "NYK C 4",
+   "position": "C",
+   "salary": 7700,
+   "teamAbbreviation": "NYK",
+   "status": "None",
+   "competitionId": 2,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "29.7"
+    }
+   ]
+  },
+  {
+   "displayName": "NYK PG/SG 5",
+   "position": "PG/SG",
+   "salary": 3800,
+   "teamAbbreviation": "NYK",
+   "status": "None",
+   "competitionId": 2,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "17.9"
+    }
+   ]
+  },
+  {
+   "displayName": "NYK SF/PF 6",
+   "position": "SF/PF",
+   "salary": 10900,
+   "teamAbbreviation": "NYK",
+   "status": "None",
+   "competitionId": 2,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "44.2"
+    }
+   ]
+  },
+  {
+   "displayName": "NYK C 7",
+   "position": "C",
+   "salary": 9800,
+   "teamAbbreviation": "NYK",
+   "status": "None",
+   "competitionId": 2,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "43.8"
+    }
+   ]
+  },
+  {
+   "displayName": "PHI PG 0",
+   "position": "PG",
+   "salary": 7000,
+   "teamAbbreviation": "PHI",
+   "status": "None",
+   "competitionId": 2,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "31.8"
+    }
+   ]
+  },
+  {
+   "displayName": "PHI SG 1",
+   "position": "SG",
+   "salary": 8800,
+   "teamAbbreviation": "PHI",
+   "status": "None",
+   "competitionId": 2,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "38.2"
+    }
+   ]
+  },
+  {
+   "displayName": "PHI SF 2",
+   "position": "SF",
+   "salary": 6100,
+   "teamAbbreviation": "PHI",
+   "status": "None",
+   "competitionId": 2,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "31.4"
+    }
+   ]
+  },
+  {
+   "displayName": "PHI PF 3",
+   "position": "PF",
+   "salary": 6100,
+   "teamAbbreviation": "PHI",
+   "status": "None",
+   "competitionId": 2,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "23.4"
+    }
+   ]
+  },
+  {
+   "displayName": "PHI C 4",
+   "position": "C",
+   "salary": 6800,
+   "teamAbbreviation": "PHI",
+   "status": "None",
+   "competitionId": 2,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "31.6"
+    }
+   ]
+  },
+  {
+   "displayName": "PHI PG/SG 5",
+   "position": "PG/SG",
+   "salary": 7300,
+   "teamAbbreviation": "PHI",
+   "status": "None",
+   "competitionId": 2,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "36.7"
+    }
+   ]
+  },
+  {
+   "displayName": "PHI SF/PF 6",
+   "position": "SF/PF",
+   "salary": 6600,
+   "teamAbbreviation": "PHI",
+   "status": "None",
+   "competitionId": 2,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "31.7"
+    }
+   ]
+  },
+  {
+   "displayName": "PHI C 7",
+   "position": "C",
+   "salary": 3900,
+   "teamAbbreviation": "PHI",
+   "status": "None",
+   "competitionId": 2,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "15.2"
+    }
+   ]
+  },
+  {
+   "displayName": "LAL PG 0",
+   "position": "PG",
+   "salary": 8300,
+   "teamAbbreviation": "LAL",
+   "status": "None",
+   "competitionId": 3,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "33.1"
+    }
+   ]
+  },
+  {
+   "displayName": "LAL SG 1",
+   "position": "SG",
+   "salary": 7300,
+   "teamAbbreviation": "LAL",
+   "status": "None",
+   "competitionId": 3,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "28.9"
+    }
+   ]
+  },
+  {
+   "displayName": "LAL SF 2",
+   "position": "SF",
+   "salary": 9200,
+   "teamAbbreviation": "LAL",
+   "status": "None",
+   "competitionId": 3,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "41.0"
+    }
+   ]
+  },
+  {
+   "displayName": "LAL PF 3",
+   "position": "PF",
+   "salary": 3900,
+   "teamAbbreviation": "LAL",
+   "status": "None",
+   "competitionId": 3,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "19.8"
+    }
+   ]
+  },
+  {
+   "displayName": "LAL C 4",
+   "position": "C",
+   "salary": 10300,
+   "teamAbbreviation": "LAL",
+   "status": "None",
+   "competitionId": 3,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "52.9"
+    }
+   ]
+  },
+  {
+   "displayName": "LAL PG/SG 5",
+   "position": "PG/SG",
+   "salary": 7000,
+   "teamAbbreviation": "LAL",
+   "status": "None",
+   "competitionId": 3,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "30.1"
+    }
+   ]
+  },
+  {
+   "displayName": "LAL SF/PF 6",
+   "position": "SF/PF",
+   "salary": 7400,
+   "teamAbbreviation": "LAL",
+   "status": "None",
+   "competitionId": 3,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "35.3"
+    }
+   ]
+  },
+  {
+   "displayName": "LAL C 7",
+   "position": "C",
+   "salary": 10400,
+   "teamAbbreviation": "LAL",
+   "status": "None",
+   "competitionId": 3,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "53.5"
+    }
+   ]
+  },
+  {
+   "displayName": "GSW PG 0",
+   "position": "PG",
+   "salary": 3800,
+   "teamAbbreviation": "GSW",
+   "status": "None",
+   "competitionId": 3,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "19.9"
+    }
+   ]
+  },
+  {
+   "displayName": "GSW SG 1",
+   "position": "SG",
+   "salary": 6400,
+   "teamAbbreviation": "GSW",
+   "status": "None",
+   "competitionId": 3,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "29.1"
+    }
+   ]
+  },
+  {
+   "displayName": "GSW SF 2",
+   "position": "SF",
+   "salary": 3800,
+   "teamAbbreviation": "GSW",
+   "status": "None",
+   "competitionId": 3,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "14.4"
+    }
+   ]
+  },
+  {
+   "displayName": "GSW PF 3",
+   "position": "PF",
+   "salary": 6900,
+   "teamAbbreviation": "GSW",
+   "status": "None",
+   "competitionId": 3,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "33.6"
+    }
+   ]
+  },
+  {
+   "displayName": "GSW C 4",
+   "position": "C",
+   "salary": 8700,
+   "teamAbbreviation": "GSW",
+   "status": "None",
+   "competitionId": 3,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "36.6"
+    }
+   ]
+  },
+  {
+   "displayName": "GSW PG/SG 5",
+   "position": "PG/SG",
+   "salary": 7900,
+   "teamAbbreviation": "GSW",
+   "status": "None",
+   "competitionId": 3,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "42.0"
+    }
+   ]
+  },
+  {
+   "displayName": "GSW SF/PF 6",
+   "position": "SF/PF",
+   "salary": 7400,
+   "teamAbbreviation": "GSW",
+   "status": "None",
+   "competitionId": 3,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "27.5"
+    }
+   ]
+  },
+  {
+   "displayName": "GSW C 7",
+   "position": "C",
+   "salary": 8900,
+   "teamAbbreviation": "GSW",
+   "status": "None",
+   "competitionId": 3,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "38.6"
+    }
+   ]
+  },
+  {
+   "displayName": "Star Out",
+   "position": "PG",
+   "salary": 3000,
+   "teamAbbreviation": "NYK",
+   "status": "OUT",
+   "competitionId": 2,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "90.0"
+    }
+   ]
+  },
+  {
+   "displayName": "Star Questionable",
+   "position": "C",
+   "salary": 3000,
+   "teamAbbreviation": "LAL",
+   "status": "Q",
+   "competitionId": 3,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "90.0"
+    }
+   ]
+  },
+  {
+   "displayName": "NYK PG 0",
+   "position": "PG",
+   "salary": 3000,
+   "teamAbbreviation": "NYK",
+   "status": "None",
+   "competitionId": 2,
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "95.0"
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "mode": "Classic",
+  "total_projected_fppg": 485.8,
+  "players": 8
+ }
+}

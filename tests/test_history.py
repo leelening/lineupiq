@@ -1,6 +1,8 @@
 import contextlib
 import importlib.util
 import io
+import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -164,71 +166,60 @@ class AllSlatesTests(unittest.TestCase):
         self.assertEqual(picked, [('Captain', 10), ('Captain', 12), ('Captain', 11), ('Classic', 21)])
         self.assertEqual([dg['DraftGroupId'] for _, dg in liq._slates_to_solve(self.lobby(), 'Classic')], [21])
 
-    def roster(self, game, team_a, team_b):
-        rows = [dict(Position='PG', Name=f'{t}{i}', Salary=5000, AvgPointsPerGame=20.0 + i, OPRK=16,
-                     **{'Roster Position': 'UTIL'}, TeamAbbrev=t, Status='None',
-                     GameDate='2026-10-20', GameId=game)
-                for t in (team_a, team_b) for i in range(4)]
-        return pd.DataFrame(rows)
-
-    def test_build_solves_each_game_once_and_survives_a_failing_slate(self):
-        rosters = {10: self.roster(1, 'BOS', 'DET'), 11: self.roster(1, 'BOS', 'DET'),
-                   12: self.roster(2, 'NYK', 'PHI'), 21: None}
-
-        def fetch(mode, dg, lobby_data=None):
-            if rosters[dg] is None:
-                raise SystemExit('No feasible lineup found')
-            return rosters[dg], dg, '2026-10-20'
-
-        with patch.object(liq, '_api_get', return_value=self.lobby()),              patch.object(liq, 'fetch_roster', side_effect=fetch),              patch.object(liq, '_save_lineup') as save,              contextlib.redirect_stdout(io.StringIO()):
+    def test_build_lists_slates_without_fetching_players(self):
+        lobby = self.lobby()
+        lobby['DraftGroups'][0]['StartDate'] = '2026-12-02T04:00:00.0000000Z'
+        with patch.object(liq, '_api_get', return_value=lobby) as get:
             data = site_build.build()
+        # Lobby only: DraftKings rejects draftables requests from GitHub Actions.
+        self.assertEqual([c.args for c in get.call_args_list], [(liq.CONTESTS_URL,)])
         self.assertEqual(data['status'], 'ok')
-        self.assertEqual([(s['draft_group'], s['status']) for s in data['slates']],
-                         [(10, 'ok'), (12, 'ok'), (21, 'no_lineup')])
-        self.assertEqual([c.args[1] for c in save.call_args_list], [10, 12])
+        self.assertEqual([(s['mode'], s['draft_group']) for s in data['slates']],
+                         [('Captain', 10), ('Captain', 12), ('Captain', 11), ('Classic', 21)])
+        first = data['slates'][0]
+        self.assertEqual(first['slate'], 'Showdown Captain Mode (1 game)')
+        self.assertEqual(first['start_time'], '2026-12-02T04:00:00Z')
+        self.assertEqual(first['lobby_url'], 'https://www.draftkings.com/lobby#/NBA/10')
+        self.assertIsNone(data['slates'][1]['start_time'])
 
-    def build_with(self, fetch, lobby=None):
-        with patch.object(liq, '_api_get', return_value=lobby or self.lobby()), \
-             patch.object(liq, 'fetch_roster', side_effect=fetch), \
-             patch.object(liq, '_save_lineup'), \
+    def test_no_slates_is_no_games(self):
+        with patch.object(liq, '_api_get', return_value={'DraftGroups': [], 'Contests': []}):
+            self.assertEqual(site_build.build()['status'], 'no_games')
+
+    def test_lobby_failure_writes_an_error_for_ci_to_fail_on(self):
+        out = tempfile.TemporaryDirectory()
+        self.addCleanup(out.cleanup)
+        with patch.object(liq, '_api_get', side_effect=requests.HTTPError('403 Client Error: Forbidden')), \
+             patch.object(site_build, 'build_history', return_value={'summary': None, 'lineups': []}), \
+             patch.object(sys, 'argv', ['build.py', '--out', out.name, '--no-review']), \
              contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-            return site_build.build()
-
-    def test_api_errors_on_every_slate_are_an_error_not_no_games(self):
-        def fetch(mode, dg, lobby_data=None):
-            raise requests.HTTPError('403 Client Error: Forbidden')
-
-        data = self.build_with(fetch)
+            site_build.main()
+        data = json.loads((Path(out.name) / 'data' / 'slates.json').read_text())
         self.assertEqual(data['status'], 'error')
         self.assertIn('403', data['message'])
 
-    def test_no_feasible_lineup_on_every_slate_is_still_no_games(self):
-        def fetch(mode, dg, lobby_data=None):
-            raise SystemExit('No feasible lineup found')
 
-        self.assertEqual(self.build_with(fetch)['status'], 'no_games')
+class OptimizerFixtureTests(unittest.TestCase):
+    """main.py reproduces the totals that tests/optimizer.test.js pins the
+    browser optimizer (site/optimizer.js) to."""
 
-    def showdowns(self, starts):
-        return {'DraftGroups': [
-            dict(DraftGroupId=dg, GameTypeId=gt, GameCount=1, Sport='NBA', StartDate=start)
-            for dg, (gt, start) in starts.items()], 'Contests': []}
+    def check(self, name):
+        data = json.loads((Path(__file__).parent / 'fixtures' / f'{name}.json').read_text())
+        mode = data['expected']['mode']
+        comp_dates, game_date = liq._competition_date_map(data)
+        fppg_id = liq._fppg_stat_id(data['draftStats'])
+        with contextlib.redirect_stdout(io.StringIO()):
+            df = liq._to_dataframe(data['draftables'], fppg_id, mode, comp_dates, game_date)
+            lineup = liq.MODES[mode](df)
+        self.assertEqual(round(sum(p['projected_fppg'] for p in lineup), 1),
+                         data['expected']['total_projected_fppg'])
+        self.assertEqual(len(lineup), data['expected']['players'])
 
-    def test_in_game_showdown_after_midnight_is_the_same_game(self):
-        # 23:00 ET tip: the second-half In-Game Showdown opens at 00:00 ET the next day.
-        lobby = self.showdowns({30: (81, '2026-12-02T04:00:00.0000000Z'),
-                                31: (112, '2026-12-02T05:00:00.0000000Z')})
-        dates = {30: '2026-12-01', 31: '2026-12-02'}
-        data = self.build_with(lambda mode, dg, lobby_data=None:
-                               (self.roster(3, 'MIN', 'POR'), dg, dates[dg]), lobby)
-        self.assertEqual([s['draft_group'] for s in data['slates']], [30])
+    def test_classic_fixture(self):
+        self.check('classic')
 
-    def test_same_teams_on_different_days_are_different_games(self):
-        lobby = self.showdowns({30: (81, '2026-12-02T03:00:00.0000000Z'),
-                                31: (81, '2026-12-04T03:00:00.0000000Z')})
-        dates = {30: '2026-12-01', 31: '2026-12-03'}
-        data = self.build_with(lambda mode, dg, lobby_data=None:
-                               (self.roster(3, 'MIN', 'POR'), dg, dates[dg]), lobby)
-        self.assertEqual([s['draft_group'] for s in data['slates']], [30, 31])
+    def test_captain_fixture(self):
+        self.check('captain')
 
 
 if __name__ == '__main__':

@@ -48,7 +48,19 @@ jobs:
       - name: Test history and slate selection
         run: uv run python -m unittest discover -s tests -v
 
-      - name: Review past lineups, solve today's, write site data
+      # The site solves lineups in the browser (site/optimizer.js); its tests
+      # pin it to main.py's results on shared fixtures.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Test the browser optimizer
+        run: |
+          npm ci --ignore-scripts
+          npm test
+
+      - name: Review past lineups, list today's slates, write site data
         run: |
           ARGS=""
           [ -n "${{ inputs.mode }}" ] && ARGS="$ARGS --mode ${{ inputs.mode }}"
@@ -68,7 +80,7 @@ jobs:
           git push origin HEAD:main
 
       - name: Assemble site
-        run: cp site/index.html _site/
+        run: cp site/index.html site/optimizer.js _site/
 
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -78,11 +90,11 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v4
 
-      # After deploying (so the site shows "Build error"), fail the run when every
-      # slate errored, e.g. DraftKings rejecting requests, so it does not go unnoticed.
+      # After deploying (so the site shows "Build error"), fail the run when the
+      # DraftKings lobby could not be read, so it does not go unnoticed.
       - name: Fail if the build reported an error
         run: |
-          if [ "$(jq -r .status _site/data/lineup.json)" = "error" ]; then
-            echo "::error::$(jq -r .message _site/data/lineup.json | head -c 1000)"
+          if [ "$(jq -r .status _site/data/slates.json)" = "error" ]; then
+            echo "::error::$(jq -r .message _site/data/slates.json | head -c 1000)"
             exit 1
           fi

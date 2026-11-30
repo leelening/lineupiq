@@ -79,7 +79,7 @@ Prints all NBA draft groups with their GameTypeId and game count.
 
 ## Website
 
-`site/build.py` (run twice daily by GitHub Actions) solves **every single-game NBA Showdown** plus the **main (largest) Classic slate** on each run, saves each lineup to `history.csv`, and shows them all on the site. In-Game Showdowns that repeat a game already covered are skipped, and a slate that fails to solve does not block the others.
+The site solves **every single-game NBA Showdown** plus the **main (largest) Classic slate**, live in the visitor's browser. In-Game Showdowns that repeat a game already covered are skipped, and a slate that fails to solve does not block the others. See [Website (GitHub Pages)](#website-github-pages) for how it is built.
 
 ## Contest Modes
 
@@ -120,28 +120,36 @@ Both modes are formulated as binary integer programs and solved via `python-mip`
 - **Objective**: maximize total projected fantasy points (FPPG)
 - **Constraints**: salary cap, player count, roster-slot assignment (Classic), mutual exclusion and 2-team minimum (Captain), 2-game minimum (Classic)
 
-The solver finds a provably optimal lineup in under a second.
+The solver finds a provably optimal lineup in under a second. The website runs the same models in the browser (`site/optimizer.js`, solved with [HiGHS](https://highs.dev/) compiled to WebAssembly); shared test fixtures pin both implementations to the same optimal totals.
 
 ## Website (GitHub Pages)
 
 Today's optimal lineup is published at **https://leelening.github.io/lineupiq/**.
 
-A GitHub Actions workflow (`.github/workflows/pages.yml`) runs `site/build.py` twice a day (10:00 and 17:00 ET), on every push to `main`, and on demand via *Actions → Build & deploy LineupIQ site → Run workflow* (optionally with a mode / draft group). Build and deployment share one runner, with a 20-minute timeout, so a queued second job cannot block later refreshes. Each run does what the CLI does, unattended: it first fills in actual FPPG for any pending past lineups (`--review`, using final ESPN box scores with an NBA Stats fallback), then solves today's slate with `main.py` and saves it to `history.csv`, commits `history.csv` back to `main` if it changed, and deploys `site/index.html` with `data/lineup.json` and `data/history.json` (the **History** tab, projected vs. actual per lineup). Pass `--no-save` / `--no-review` to `site/build.py` to skip the write-back. The page footer shows the optimizer version, derived automatically from git as `<pyproject version>.<commits touching main.py>+<sha>` — it changes only when the optimization code changes, not for README or site edits.
+Lineups are solved **in the visitor's browser**. Since 2026-10-30 DraftKings answers 403 to player (draftables) requests from GitHub Actions, but its draftables API allows cross-origin reads from browsers, while the lobby still works from Actions. So the work is split:
+
+- **GitHub Actions** (`.github/workflows/pages.yml`) runs `site/build.py` twice a day (10:00 and 17:00 ET), on every push to `main`, and on demand via *Actions → Build & deploy LineupIQ site → Run workflow* (optionally with a mode / draft group). It fills in actual FPPG for pending past lineups (`--review`, using final ESPN box scores with an NBA Stats fallback), commits `history.csv` back to `main` if it changed, reads the DraftKings lobby, and deploys `site/index.html` and `site/optimizer.js` with `data/slates.json` (today's slates) and `data/history.json` (the **History** tab). If the lobby cannot be read, the site still deploys and the run then fails so it gets noticed.
+- **The page** fetches each slate's players straight from DraftKings and solves it with `site/optimizer.js` (a port of `main.py`'s models) and [HiGHS](https://highs.dev/) loaded from jsDelivr. The lineups reflect injury status at the moment the page is opened.
+
+New lineups are no longer recorded server-side, so the History tab only grows when you save lineups yourself with the CLI. The page footer shows the optimizer version, derived from git as `<pyproject version>.<commits touching main.py or site/optimizer.js>+<sha>`.
 
 One-time setup: in the repo go to **Settings → Pages** and set *Source* to **GitHub Actions**.
 
-To preview locally:
+To preview locally (open it in a regular browser; DraftKings blocks headless ones):
 
 ```bash
-uv run site/build.py --out _site && cp site/index.html _site/ && python -m http.server -d _site 8000
+uv run site/build.py --out _site && cp site/index.html site/optimizer.js _site/ && python -m http.server -d _site 8000
 ```
+
+Tests: `uv run python -m unittest discover -s tests` (Python) and `npm ci && npm test` (browser optimizer).
 
 ## Project Structure
 
 ```
 main.py              Optimizer (API client, solvers, history/review, CLI)
 history.csv          Saved lineups with projected and actual FPPG
-site/                GitHub Pages site (build.py + index.html)
+site/                GitHub Pages site (build.py, index.html, optimizer.js)
+tests/               Python and JS tests, with shared fixtures
 .github/workflows/   Pages build & deploy workflow
 pyproject.toml       Dependencies and project metadata
 ```
