@@ -19,7 +19,6 @@ on:
 
 permissions:
   contents: write   # commit history.csv back to main
-  actions: read     # check that the Pages artifact is listed before deploying
   pages: write
   id-token: write
 
@@ -33,7 +32,7 @@ jobs:
     timeout-minutes: 20
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment-retry.outputs.page_url || steps.deployment-last.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -87,22 +86,30 @@ jobs:
         with:
           path: _site
 
-      # deploy-pages looks the artifact up only once; GitHub can take a few
-      # seconds to list a just-uploaded artifact, and it fails with "No
-      # artifacts named github-pages". Wait until the artifact is listed.
-      - name: Wait for the Pages artifact to be listed
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          for i in $(seq 1 30); do
-            n=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=github-pages" -q .total_count || echo 0)
-            if [ "$n" -ge 1 ]; then echo "listed after ~$((2 * (i - 1)))s"; exit 0; fi
-            sleep 2
-          done
-          echo "::warning::github-pages artifact still not listed after 60s; trying to deploy anyway"
-
       # Reuse the build runner so a second queued job cannot block every refresh.
+      # deploy-pages looks the artifact up once, and GitHub's artifact listing
+      # can lag the upload by seconds ("No artifacts named github-pages",
+      # actions/deploy-pages#451); the REST API does not show that lag. The
+      # lookup fails before any deployment is created, so wait and retry.
       - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      - name: Wait before retrying the deploy
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 15
+
+      - id: deployment-retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      - name: Wait before the last deploy attempt
+        if: steps.deployment-retry.outcome == 'failure'
+        run: sleep 45
+
+      - id: deployment-last
+        if: steps.deployment-retry.outcome == 'failure'
         uses: actions/deploy-pages@v4
 
       # After deploying (so the site shows "Build error"), fail the run when the
