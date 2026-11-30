@@ -187,6 +187,27 @@ class AllSlatesTests(unittest.TestCase):
                          [(10, 'ok'), (12, 'ok'), (21, 'no_lineup')])
         self.assertEqual([c.args[1] for c in save.call_args_list], [10, 12])
 
+    def build_with(self, fetch):
+        with patch.object(liq, '_api_get', return_value=self.lobby()), \
+             patch.object(liq, 'fetch_roster', side_effect=fetch), \
+             patch.object(liq, '_save_lineup'), \
+             contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            return site_build.build()
+
+    def test_api_errors_on_every_slate_are_an_error_not_no_games(self):
+        def fetch(mode, dg, lobby_data=None):
+            raise requests.HTTPError('403 Client Error: Forbidden')
+
+        data = self.build_with(fetch)
+        self.assertEqual(data['status'], 'error')
+        self.assertIn('403', data['message'])
+
+    def test_no_feasible_lineup_on_every_slate_is_still_no_games(self):
+        def fetch(mode, dg, lobby_data=None):
+            raise SystemExit('No feasible lineup found')
+
+        self.assertEqual(self.build_with(fetch)['status'], 'no_games')
+
 
 if __name__ == '__main__':
     unittest.main()

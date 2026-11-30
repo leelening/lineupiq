@@ -77,3 +77,12 @@ jobs:
       # Reuse the build runner so a second queued job cannot block every refresh.
       - id: deployment
         uses: actions/deploy-pages@v4
+
+      # After deploying (so the site shows "Build error"), fail the run when every
+      # slate errored, e.g. DraftKings rejecting requests, so it does not go unnoticed.
+      - name: Fail if the build reported an error
+        run: |
+          if [ "$(jq -r .status _site/data/lineup.json)" = "error" ]; then
+            echo "::error::$(jq -r .message _site/data/lineup.json | head -c 1000)"
+            exit 1
+          fi

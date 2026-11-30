@@ -7,7 +7,9 @@ solves every single-game Showdown plus the main Classic slate, and writes
 can browse past lineups with projected vs. actual fantasy points.
 
 Days with no NBA slate (offseason, All-Star break) are not an error: a JSON
-file with ``status: "no_games"`` is written so the site still deploys.
+file with ``status: "no_games"`` is written so the site still deploys. If every
+slate fails with an API/network error, ``status`` is ``"error"`` instead; the
+site still deploys, and the workflow then fails the run so it gets noticed.
 
 Usage:
     uv run site/build.py [--out _site] [--mode Captain|Classic] [--draft-group ID]
@@ -190,8 +192,11 @@ def build(mode=None, draft_group=None, players_out=(), oprk_weight=0.0, save=Tru
         results.append(entry)
 
     if not any(r["status"] == "ok" for r in results):
+        # API/network failures (e.g. DraftKings answering 403) on every slate
+        # are a broken build, not a quiet day: report "error" so CI fails.
+        failed = any(r["status"] == "error" for r in results)
         return {
-            "status": "no_games",
+            "status": "error" if failed else "no_games",
             "generated_at": generated_at,
             "message": "; ".join(r["message"] for r in results) or "No lineup available today.",
         }
