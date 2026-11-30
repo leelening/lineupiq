@@ -187,8 +187,8 @@ class AllSlatesTests(unittest.TestCase):
                          [(10, 'ok'), (12, 'ok'), (21, 'no_lineup')])
         self.assertEqual([c.args[1] for c in save.call_args_list], [10, 12])
 
-    def build_with(self, fetch):
-        with patch.object(liq, '_api_get', return_value=self.lobby()), \
+    def build_with(self, fetch, lobby=None):
+        with patch.object(liq, '_api_get', return_value=lobby or self.lobby()), \
              patch.object(liq, 'fetch_roster', side_effect=fetch), \
              patch.object(liq, '_save_lineup'), \
              contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
@@ -207,6 +207,28 @@ class AllSlatesTests(unittest.TestCase):
             raise SystemExit('No feasible lineup found')
 
         self.assertEqual(self.build_with(fetch)['status'], 'no_games')
+
+    def showdowns(self, starts):
+        return {'DraftGroups': [
+            dict(DraftGroupId=dg, GameTypeId=gt, GameCount=1, Sport='NBA', StartDate=start)
+            for dg, (gt, start) in starts.items()], 'Contests': []}
+
+    def test_in_game_showdown_after_midnight_is_the_same_game(self):
+        # 23:00 ET tip: the second-half In-Game Showdown opens at 00:00 ET the next day.
+        lobby = self.showdowns({30: (81, '2026-12-02T04:00:00.0000000Z'),
+                                31: (112, '2026-12-02T05:00:00.0000000Z')})
+        dates = {30: '2026-12-01', 31: '2026-12-02'}
+        data = self.build_with(lambda mode, dg, lobby_data=None:
+                               (self.roster(3, 'MIN', 'POR'), dg, dates[dg]), lobby)
+        self.assertEqual([s['draft_group'] for s in data['slates']], [30])
+
+    def test_same_teams_on_different_days_are_different_games(self):
+        lobby = self.showdowns({30: (81, '2026-12-02T03:00:00.0000000Z'),
+                                31: (81, '2026-12-04T03:00:00.0000000Z')})
+        dates = {30: '2026-12-01', 31: '2026-12-03'}
+        data = self.build_with(lambda mode, dg, lobby_data=None:
+                               (self.roster(3, 'MIN', 'POR'), dg, dates[dg]), lobby)
+        self.assertEqual([s['draft_group'] for s in data['slates']], [30, 31])
 
 
 if __name__ == '__main__':

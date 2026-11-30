@@ -21,7 +21,7 @@ import json
 import sys
 import traceback
 from contextlib import redirect_stdout
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -88,6 +88,35 @@ def _slate_info(lobby, draft_group_id):
     return f"Draft group {draft_group_id}", None
 
 
+# Showdowns of the same teams starting this close together cover one game.
+SAME_GAME_WINDOW = timedelta(hours=12)
+
+
+def _start_time(lobby, draft_group_id):
+    """UTC start time of a draft group from lobby data, or None."""
+    for dg in lobby.get("DraftGroups", []):
+        if dg.get("DraftGroupId") == draft_group_id:
+            # e.g. "2026-12-02T05:00:00.0000000Z": 7 fractional digits, which
+            # datetime.fromisoformat rejects, so parse to the second.
+            try:
+                return datetime.strptime((dg.get("StartDate") or "")[:19], "%Y-%m-%dT%H:%M:%S"
+                                         ).replace(tzinfo=timezone.utc)
+            except ValueError:
+                return None
+    return None
+
+
+def _same_game(a, b):
+    """Whether two (teams, start, game_date) keys are one game: same teams,
+    starting within SAME_GAME_WINDOW (same game_date if a start is unknown)."""
+    (teams_a, start_a, date_a), (teams_b, start_b, date_b) = a, b
+    if teams_a != teams_b:
+        return False
+    if start_a and start_b:
+        return abs(start_a - start_b) <= SAME_GAME_WINDOW
+    return date_a == date_b
+
+
 def review_history():
     """Fill in actual FPPG for finished games in history.csv (main.py --review).
 
@@ -112,12 +141,15 @@ def solve_slate(lobby, mode, draft_group, players_out=(), oprk_weight=0.0, save=
     log = io.StringIO()
     with redirect_stdout(log):
         df, draft_group, game_date = liq.fetch_roster(mode, draft_group, lobby_data=lobby)
-        # In-Game Showdowns use their own competition ids, so match on teams.
-        game = (game_date, frozenset(df["TeamAbbrev"]) - {""})
-        if seen_games is not None and mode == "Captain" and game[1]:
-            if game in seen_games:
+        # In-Game Showdowns use their own competition ids, so match on teams and
+        # start time rather than date: a late tip's second-half Showdown opens
+        # after midnight ET, a day later than the pre-game Showdown's game_date.
+        teams_key = frozenset(df["TeamAbbrev"]) - {""}
+        if seen_games is not None and mode == "Captain" and teams_key:
+            game = (teams_key, _start_time(lobby, draft_group), game_date)
+            if any(_same_game(game, seen) for seen in seen_games):
                 return None
-            seen_games.add(game)
+            seen_games.append(game)
         if players_out:
             df = df[~df["Name"].isin(players_out)].reset_index(drop=True)
         teams = liq._teams_from_draftables(
@@ -170,7 +202,7 @@ def build(mode=None, draft_group=None, players_out=(), oprk_weight=0.0, save=Tru
             "message": "No NBA Captain or Classic slates on DraftKings today.",
         }
 
-    results, seen_games = [], set()
+    results, seen_games = [], []
     for slate_mode, dg in slates:
         dg_id = dg["DraftGroupId"]
         try:
