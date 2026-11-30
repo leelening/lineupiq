@@ -36,11 +36,11 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url || steps.deployment-retry.outputs.page_url || steps.deployment-last.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0   # full history → optimizer version = commits touching main.py
 
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2  # v10.3.3
         with:
           enable-cache: true
 
@@ -52,7 +52,7 @@ jobs:
 
       # The site solves lineups in the browser (site/optimizer.js); its tests
       # pin it to main.py's results on shared fixtures.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
         with:
           node-version: 22
           cache: npm
@@ -72,18 +72,6 @@ jobs:
           [ -n "$DRAFT_GROUP" ] && ARGS+=(--draft-group "$DRAFT_GROUP")
           uv run site/build.py --out _site "${ARGS[@]}"
 
-      - name: Commit updated history.csv
-        run: |
-          if git diff --quiet -- history.csv; then
-            echo "history.csv unchanged"; exit 0
-          fi
-          git config user.name  "Lening Li"
-          git config user.email "8867086+leelening@users.noreply.github.com"
-          git add history.csv
-          git commit -m "Update lineup history ($(date -u +%F)) [skip ci]"
-          git pull --rebase origin main
-          git push origin HEAD:main
-
       # HiGHS is served from the site itself (the npm package, pinned with its
       # integrity hash in package-lock.json) rather than a third-party CDN.
       # __BUILD__ in index.html becomes the commit, so a cached old optimizer.js
@@ -95,7 +83,7 @@ jobs:
           cp site/optimizer.js _site/
           sed "s/__BUILD__/${GITHUB_SHA::7}/g" site/index.html > _site/index.html
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5.0.0
         with:
           path: _site
 
@@ -105,7 +93,7 @@ jobs:
       # actions/deploy-pages#451); the REST API does not show that lag. The
       # lookup fails before any deployment is created, so wait and retry.
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346  # v5.0.1
         continue-on-error: true
 
       - name: Wait before retrying the deploy
@@ -114,7 +102,7 @@ jobs:
 
       - id: deployment-retry
         if: steps.deployment.outcome == 'failure'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346  # v5.0.1
         continue-on-error: true
 
       - name: Wait before the last deploy attempt
@@ -123,7 +111,22 @@ jobs:
 
       - id: deployment-last
         if: steps.deployment-retry.outcome == 'failure'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346  # v5.0.1
+
+      # After the deploy, so a failed push (e.g. a conflict) cannot block the
+      # site update; still run if the deploy failed, so reviewed scores are kept.
+      - name: Commit updated history.csv
+        if: ${{ !cancelled() }}
+        run: |
+          if git diff --quiet -- history.csv; then
+            echo "history.csv unchanged"; exit 0
+          fi
+          git config user.name  "Lening Li"
+          git config user.email "8867086+leelening@users.noreply.github.com"
+          git add history.csv
+          git commit -m "Update lineup history ($(date -u +%F)) [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main
 
       # After deploying (so the site shows "Build error"), fail the run when the
       # DraftKings lobby could not be read, so it does not go unnoticed.

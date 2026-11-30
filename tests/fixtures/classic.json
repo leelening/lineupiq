@@ -4265,18 +4265,18 @@
   },
   {
    "draftableId": 1197,
-   "displayName": "Star Questionable",
+   "displayName": "Star Doubtful",
    "playerId": 1196,
-   "position": "C",
+   "position": "SG",
    "rosterSlotId": 400,
    "salary": 3000,
-   "status": "Q",
+   "status": "D",
    "isDisabled": false,
-   "teamAbbreviation": "LAL",
+   "teamAbbreviation": "PHI",
    "competition": {
-    "competitionId": 3,
-    "name": "LAL @ GSW",
-    "startTime": "2026-01-16T03:00:00.0000000Z"
+    "competitionId": 2,
+    "name": "NYK @ PHI",
+    "startTime": "2026-01-16T00:30:00.0000000Z"
    },
    "draftStatAttributes": [
     {
@@ -4294,8 +4294,95 @@
   },
   {
    "draftableId": 1198,
-   "displayName": "Star Questionable",
+   "displayName": "Star Doubtful",
    "playerId": 1196,
+   "position": "SG",
+   "rosterSlotId": 401,
+   "salary": 3000,
+   "status": "D",
+   "isDisabled": false,
+   "teamAbbreviation": "PHI",
+   "competition": {
+    "competitionId": 2,
+    "name": "NYK @ PHI",
+    "startTime": "2026-01-16T00:30:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "90.0",
+     "sortValue": "90.0"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1199,
+   "displayName": "Star Doubtful",
+   "playerId": 1196,
+   "position": "SG",
+   "rosterSlotId": 402,
+   "salary": 3000,
+   "status": "D",
+   "isDisabled": false,
+   "teamAbbreviation": "PHI",
+   "competition": {
+    "competitionId": 2,
+    "name": "NYK @ PHI",
+    "startTime": "2026-01-16T00:30:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "90.0",
+     "sortValue": "90.0"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1201,
+   "displayName": "Star Questionable",
+   "playerId": 1200,
+   "position": "C",
+   "rosterSlotId": 400,
+   "salary": 3000,
+   "status": "Q",
+   "isDisabled": false,
+   "teamAbbreviation": "LAL",
+   "competition": {
+    "competitionId": 3,
+    "name": "LAL @ GSW",
+    "startTime": "2026-01-16T03:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "90.0",
+     "sortValue": "90.0"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1202,
+   "displayName": "Star Questionable",
+   "playerId": 1200,
    "position": "C",
    "rosterSlotId": 401,
    "salary": 3000,
@@ -4322,9 +4409,328 @@
    ]
   },
   {
-   "draftableId": 1200,
+   "draftableId": 1204,
+   "displayName": "Star GTD",
+   "playerId": 1203,
+   "position": "SF",
+   "rosterSlotId": 400,
+   "salary": 3000,
+   "status": "GTD",
+   "isDisabled": false,
+   "teamAbbreviation": "GSW",
+   "competition": {
+    "competitionId": 3,
+    "name": "LAL @ GSW",
+    "startTime": "2026-01-16T03:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "90.0",
+     "sortValue": "90.0"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1205,
+   "displayName": "Star GTD",
+   "playerId": 1203,
+   "position": "SF",
+   "rosterSlotId": 401,
+   "salary": 3000,
+   "status": "GTD",
+   "isDisabled": false,
+   "teamAbbreviation": "GSW",
+   "competition": {
+    "competitionId": 3,
+    "name": "LAL @ GSW",
+    "startTime": "2026-01-16T03:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "90.0",
+     "sortValue": "90.0"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1206,
+   "displayName": "Star GTD",
+   "playerId": 1203,
+   "position": "SF",
+   "rosterSlotId": 402,
+   "salary": 3000,
+   "status": "GTD",
+   "isDisabled": false,
+   "teamAbbreviation": "GSW",
+   "competition": {
+    "competitionId": 3,
+    "name": "LAL @ GSW",
+    "startTime": "2026-01-16T03:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "90.0",
+     "sortValue": "90.0"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1208,
+   "displayName": "Star Disabled",
+   "playerId": 1207,
+   "position": "PF",
+   "rosterSlotId": 400,
+   "salary": 3000,
+   "status": "None",
+   "isDisabled": true,
+   "teamAbbreviation": "BOS",
+   "competition": {
+    "competitionId": 1,
+    "name": "BOS @ DET",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "95.0",
+     "sortValue": "95.0"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1209,
+   "displayName": "Star Disabled",
+   "playerId": 1207,
+   "position": "PF",
+   "rosterSlotId": 401,
+   "salary": 3000,
+   "status": "None",
+   "isDisabled": true,
+   "teamAbbreviation": "BOS",
+   "competition": {
+    "competitionId": 1,
+    "name": "BOS @ DET",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "95.0",
+     "sortValue": "95.0"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1210,
+   "displayName": "Star Disabled",
+   "playerId": 1207,
+   "position": "PF",
+   "rosterSlotId": 402,
+   "salary": 3000,
+   "status": "None",
+   "isDisabled": true,
+   "teamAbbreviation": "BOS",
+   "competition": {
+    "competitionId": 1,
+    "name": "BOS @ DET",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "95.0",
+     "sortValue": "95.0"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1212,
+   "displayName": "Postponed Star",
+   "playerId": 1211,
+   "position": "PG",
+   "rosterSlotId": 400,
+   "salary": 3000,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "MIA",
+   "competition": {
+    "competitionId": 4,
+    "name": "MIA @ ORL",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "95.0",
+     "sortValue": "95.0"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1213,
+   "displayName": "Postponed Star",
+   "playerId": 1211,
+   "position": "PG",
+   "rosterSlotId": 401,
+   "salary": 3000,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "MIA",
+   "competition": {
+    "competitionId": 4,
+    "name": "MIA @ ORL",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "95.0",
+     "sortValue": "95.0"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1214,
+   "displayName": "Postponed Star",
+   "playerId": 1211,
+   "position": "PG",
+   "rosterSlotId": 402,
+   "salary": 3000,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "MIA",
+   "competition": {
+    "competitionId": 4,
+    "name": "MIA @ ORL",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "95.0",
+     "sortValue": "95.0"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1216,
+   "displayName": "Postponed Center",
+   "playerId": 1215,
+   "position": "C",
+   "rosterSlotId": 400,
+   "salary": 3000,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "ORL",
+   "competition": {
+    "competitionId": 4,
+    "name": "MIA @ ORL",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "90.0",
+     "sortValue": "90.0"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1217,
+   "displayName": "Postponed Center",
+   "playerId": 1215,
+   "position": "C",
+   "rosterSlotId": 401,
+   "salary": 3000,
+   "status": "None",
+   "isDisabled": false,
+   "teamAbbreviation": "ORL",
+   "competition": {
+    "competitionId": 4,
+    "name": "MIA @ ORL",
+    "startTime": "2026-01-16T00:00:00.0000000Z"
+   },
+   "draftStatAttributes": [
+    {
+     "id": 219,
+     "value": "90.0",
+     "sortValue": "90.0"
+    },
+    {
+     "id": -2,
+     "value": "16th",
+     "sortValue": "16",
+     "quality": "Medium"
+    }
+   ]
+  },
+  {
+   "draftableId": 1219,
    "displayName": "NYK PG 0",
-   "playerId": 1199,
+   "playerId": 1218,
    "position": "PG",
    "rosterSlotId": 400,
    "salary": 3000,
@@ -4351,9 +4757,9 @@
    ]
   },
   {
-   "draftableId": 1201,
+   "draftableId": 1220,
    "displayName": "NYK PG 0",
-   "playerId": 1199,
+   "playerId": 1218,
    "position": "PG",
    "rosterSlotId": 401,
    "salary": 3000,
@@ -4380,9 +4786,9 @@
    ]
   },
   {
-   "draftableId": 1202,
+   "draftableId": 1221,
    "displayName": "NYK PG 0",
-   "playerId": 1199,
+   "playerId": 1218,
    "position": "PG",
    "rosterSlotId": 402,
    "salary": 3000,
@@ -4427,6 +4833,12 @@
    "name": "LAL @ GSW",
    "startTime": "2026-01-16T03:00:00.0000000Z",
    "competitionState": "Upcoming"
+  },
+  {
+   "competitionId": 4,
+   "name": "MIA @ ORL",
+   "startTime": "2026-01-16T00:00:00.0000000Z",
+   "competitionState": "Postponed"
   }
  ],
  "draftStats": [

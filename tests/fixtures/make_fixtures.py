@@ -27,16 +27,16 @@ FPPG_ID, OPRK_ID = 219, -2
 _ids = itertools.count(1000)
 
 
-def competition(cid, away, home, start):
+def competition(cid, away, home, start, state="Upcoming"):
     return {"competitionId": cid, "name": f"{away} @ {home}", "startTime": start,
-            "competitionState": "Upcoming"}
+            "competitionState": state}
 
 
-def entry(name, player_id, position, salary, fppg, team, comp, status="None", slot=0):
+def entry(name, player_id, position, salary, fppg, team, comp, status="None", slot=0, disabled=False):
     return {
         "draftableId": next(_ids), "displayName": name, "playerId": player_id,
         "position": position, "rosterSlotId": 400 + slot, "salary": salary,
-        "status": status, "isDisabled": False, "teamAbbreviation": team,
+        "status": status, "isDisabled": disabled, "teamAbbreviation": team,
         "competition": {k: comp[k] for k in ("competitionId", "name", "startTime")},
         "draftStatAttributes": [
             {"id": FPPG_ID, "value": f"{fppg:.1f}", "sortValue": f"{fppg:.1f}"},
@@ -45,12 +45,12 @@ def entry(name, player_id, position, salary, fppg, team, comp, status="None", sl
     }
 
 
-def classic_entries(name, position, salary, fppg, team, comp, status="None"):
+def classic_entries(name, position, salary, fppg, team, comp, status="None", disabled=False):
     """One entry per Classic roster slot the player can fill, like DraftKings."""
     slots = [s for s, allowed in liq.ROSTER_SLOTS.items()
              if any(liq._has_position(position, pos) for pos in allowed)]
     pid = next(_ids)
-    return [entry(name, pid, position, salary, fppg, team, comp, status, k) for k in range(len(slots))]
+    return [entry(name, pid, position, salary, fppg, team, comp, status, k, disabled) for k in range(len(slots))]
 
 
 def draftables(players, competitions):
@@ -78,14 +78,22 @@ def classic():
                 boost = 2.0 if comp["competitionId"] == 1 else 1.0
                 fppg = round(salary / 1000 * 4.6 * rng.uniform(0.8, 1.2) * boost, 1)
                 players += classic_entries(f"{team} {pos} {k}", pos, salary, fppg, team, comp)
+    # A postponed game: its players must be left out.
+    postponed = competition(4, "MIA", "ORL", "2026-01-16T00:00:00.0000000Z", state="Postponed")
     players += [
-        # Cheap stars who must be left out (OUT / questionable).
+        # Cheap stars who must be left out (OUT, doubtful, questionable, game-time
+        # decision, disabled by DraftKings, or in the postponed game).
         *classic_entries("Star Out", "PG", 3000, 90.0, "NYK", games[1], status="OUT"),
+        *classic_entries("Star Doubtful", "SG", 3000, 90.0, "PHI", games[1], status="D"),
         *classic_entries("Star Questionable", "C", 3000, 90.0, "LAL", games[2], status="Q"),
+        *classic_entries("Star GTD", "SF", 3000, 90.0, "GSW", games[2], status="GTD"),
+        *classic_entries("Star Disabled", "PF", 3000, 95.0, "BOS", games[0], disabled=True),
+        *classic_entries("Postponed Star", "PG", 3000, 95.0, "MIA", postponed),
+        *classic_entries("Postponed Center", "C", 3000, 90.0, "ORL", postponed),
         # Same name again: only the first entry counts.
         *classic_entries("NYK PG 0", "PG", 3000, 95.0, "NYK", games[1]),
     ]
-    return draftables(players, games)
+    return draftables(players, games + [postponed])
 
 
 def captain():
@@ -112,7 +120,7 @@ def solve(data, mode):
     comp_dates, game_date = liq._competition_date_map(data)
     fppg_id = liq._fppg_stat_id(data["draftStats"])
     with contextlib.redirect_stdout(io.StringIO()):
-        df = liq._to_dataframe(data["draftables"], fppg_id, mode, comp_dates, game_date)
+        df = liq._to_dataframe(data["draftables"], fppg_id, mode, comp_dates, game_date, data["competitions"])
         lineup = liq.MODES[mode](df)
     return df, lineup
 
@@ -126,7 +134,9 @@ def main():
             "mode": mode,
             "total_projected_fppg": round(sum(p["projected_fppg"] for p in lineup), 1),
             "players": sorted(p["name"] for p in lineup),
-            "teams": liq._teams_from_draftables(data["draftables"], data["competitions"]),
+            # As the site labels a slate: from the players left after exclusions.
+            "teams": liq._teams_from_draftables(
+                [{"teamAbbreviation": t} for t in df["TeamAbbrev"].unique()], data["competitions"]),
         }
         (HERE / f"{name}.json").write_text(json.dumps(data, indent=1) + "\n")
         print(f"{name}: total {data['expected']['total_projected_fppg']}, games {games}, "

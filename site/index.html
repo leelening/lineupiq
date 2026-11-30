@@ -242,7 +242,7 @@ const BUILD = '__BUILD__';
             aria-label="Remove ${name} and re-solve" title="Remove and re-solve">✕</button></td>` : '';
       return `<tr class="${p.role === 'Captain' ? 'cpt' : ''}">
         <td class="role">${p.role === 'Captain' ? '<span class="badge">CPT</span>' : esc(p.role)}</td>
-        <td class="name">${name}<span class="team">${esc(p.team)}</span>${p.status === 'Q' ? '<span class="pill q" title="Questionable">Q</span>' : ''}${isLocked ? '<span class="pill">Locked</span>' : ''}</td>
+        <td class="name">${name}<span class="team">${esc(p.team)}</span>${['Q', 'GTD'].includes(p.status) ? `<span class="pill q" title="${p.status === 'Q' ? 'Questionable' : 'Game-time decision'}">${p.status}</span>` : ''}${isLocked ? '<span class="pill">Locked</span>' : ''}</td>
         <td class="num sal">${fmtMoney(p.salary)}</td>
         <td class="num proj">${f1(p.projected_fppg)}</td>
         ${withActual ? `<td class="num actual">${act == null ? '—' : f1(act)}</td>
@@ -333,7 +333,7 @@ const BUILD = '__BUILD__';
   });
 
   const toolbar = () => `<div class="toolbar">
-      <label><input type="checkbox" id="include-q"${prefs.includeQuestionable ? ' checked' : ''}> Include questionable (Q) players</label>
+      <label><input type="checkbox" id="include-q"${prefs.includeQuestionable ? ' checked' : ''}> Include questionable (Q, GTD) players</label>
       <span class="tag">Lock or remove players in a lineup to re-solve it instantly.</span></div>`;
 
   // The viewer's locks and removals for a slate, each chip an undo button.

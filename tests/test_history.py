@@ -297,17 +297,24 @@ class OptimizerFixtureTests(unittest.TestCase):
         comp_dates, game_date = liq._competition_date_map(data)
         fppg_id = liq._fppg_stat_id(data['draftStats'])
         with contextlib.redirect_stdout(io.StringIO()):
-            df = liq._to_dataframe(data['draftables'], fppg_id, mode, comp_dates, game_date)
+            df = liq._to_dataframe(data['draftables'], fppg_id, mode, comp_dates, game_date, data['competitions'])
             return df, liq.MODES[mode](df)
 
     def check(self, name):
         data = self.load(name)
-        _, lineup = self.solve(data)
+        df, lineup = self.solve(data)
         self.assertEqual(round(sum(p['projected_fppg'] for p in lineup), 1),
                          data['expected']['total_projected_fppg'])
         self.assertEqual(sorted(p['name'] for p in lineup), data['expected']['players'])
-        self.assertEqual(liq._teams_from_draftables(data['draftables'], data['competitions']),
-                         data['expected']['teams'])
+        # Labelled from the players left after exclusions, as the site does.
+        teams = [{'teamAbbreviation': t} for t in df['TeamAbbrev'].unique()]
+        self.assertEqual(liq._teams_from_draftables(teams, data['competitions']), data['expected']['teams'])
+
+    def test_unavailable_players_are_left_out(self):
+        df, _ = self.solve(self.load('classic'))
+        statuses = {'Star Out', 'Star Doubtful', 'Star Questionable', 'Star GTD', 'Star Disabled',
+                    'Postponed Star', 'Postponed Center'}
+        self.assertFalse(statuses & set(df['Name']))
 
     def test_classic_fixture(self):
         self.check('classic')

@@ -134,7 +134,7 @@ def fetch_roster(mode, draft_group_id=None, lobby_data=None):
     comp_dates, game_date = _competition_date_map(data)
     fppg_id = _fppg_stat_id(data.get("draftStats", []))
     return (
-        _to_dataframe(data.get("draftables", []), fppg_id, mode, comp_dates, game_date),
+        _to_dataframe(data.get("draftables", []), fppg_id, mode, comp_dates, game_date, data.get("competitions")),
         draft_group_id,
         game_date,
     )
@@ -339,7 +339,16 @@ def _extract_fppg(attrs, fppg_id):
     return 0.0
 
 
-EXCLUDED_STATUSES = {"OUT", "Q"}
+# DraftKings statuses that mean the player will not play, plus our own DISABLED
+# (DraftKings disabled the player) and POSTPONED (their game was postponed or
+# cancelled). Keep in sync with OUT_STATUSES in site/optimizer.js.
+OUT_STATUSES = {"OUT", "O", "D", "SUSP", "NA", "IR", "INJ", "DISABLED", "POSTPONED"}
+# Questionable / game-time decision: left out too (the website can keep them).
+QUESTIONABLE_STATUSES = {"Q", "GTD"}
+EXCLUDED_STATUSES = OUT_STATUSES | QUESTIONABLE_STATUSES
+# Any other status ("None" = healthy, or e.g. probable) counts as available.
+
+_DEAD_GAME = re.compile(r"postpon|cancel|suspend", re.I)
 
 OPRK_NEUTRAL = 16
 
@@ -361,18 +370,33 @@ def _competition_id(p):
     return cid if cid is not None else p.get("competitionId")
 
 
-def _to_dataframe(draftables, fppg_id, mode, comp_dates=None, fallback_date=None):
+def _player_status(p, dead_games):
+    """A draftable's status for exclusion: DISABLED if DraftKings disabled the
+    player, POSTPONED if their game was postponed or cancelled, else
+    DraftKings' own status ("None" when healthy)."""
+    if p.get("isDisabled"):
+        return "DISABLED"
+    if _competition_id(p) in dead_games:
+        return "POSTPONED"
+    return p.get("status") or "None"
+
+
+def _to_dataframe(draftables, fppg_id, mode, comp_dates=None, fallback_date=None, competitions=None):
     """Convert raw draftables list to a DataFrame.
 
     comp_dates:    mapping competitionId -> game date string built by
                    _competition_date_map.
     fallback_date: single date string used when a player's competition cannot
                    be resolved.
+    competitions:  the draftables' "competitions" list, whose competitionState
+                   shows postponed or cancelled games.
     """
     if comp_dates is None:
         comp_dates = {}
     if fallback_date is None:
         fallback_date = date.today().isoformat()
+    dead_games = {c.get("competitionId") for c in competitions or []
+                  if _DEAD_GAME.search(c.get("competitionState") or "")}
 
     # In Captain/Showdown mode, each player appears twice: once for the CPT slot
     # (higher salary = 1.5x) and once for UTIL (base salary). Identify CPT entries
@@ -400,7 +424,7 @@ def _to_dataframe(draftables, fppg_id, mode, comp_dates=None, fallback_date=None
                 else "UTIL"
             ),
             "TeamAbbrev": p.get("teamAbbreviation", ""),
-            "Status": p.get("status", "None"),
+            "Status": _player_status(p, dead_games),
             "GameDate": comp_dates.get(_competition_id(p), fallback_date),
             "GameId": _competition_id(p),
         }
@@ -414,7 +438,9 @@ def _to_dataframe(draftables, fppg_id, mode, comp_dates=None, fallback_date=None
         for _, row in names.iterrows():
             print(f"  Excluding {row['Name']} ({row['Status']})")
         df = df[~df["Status"].isin(EXCLUDED_STATUSES)].reset_index(drop=True)
-    print(f"Loaded {len(df)} player entries ({total - len(df)} excluded as OUT/Q).")
+    for status in sorted(set(df["Status"]) - {"None"}):
+        print(f"  Note: status {status!r} counts as available")
+    print(f"Loaded {len(df)} player entries ({total - len(df)} excluded as unavailable or questionable).")
     return df
 
 

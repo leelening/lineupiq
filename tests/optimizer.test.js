@@ -128,10 +128,13 @@ test("the game id is read from DraftKings' nested competition (top level as a fa
 test("excluded players are listed; questionable ones can be kept in the pool", () => {
   const data = fixture("classic");
   const names = lineup => lineup.map(p => p.name);
-  assert.deepEqual(parsePlayers(data, "Classic").excluded.map(p => [p.name, p.status]),
-    [["Star Out", "OUT"], ["Star Questionable", "Q"]]);
+  assert.deepEqual(parsePlayers(data, "Classic").excluded.map(p => [p.name, p.status]), [
+    ["Postponed Center", "POSTPONED"], ["Postponed Star", "POSTPONED"], ["Star Disabled", "DISABLED"],
+    ["Star Doubtful", "D"], ["Star GTD", "GTD"], ["Star Out", "OUT"], ["Star Questionable", "Q"],
+  ]);
   const withQ = parsePlayers(data, "Classic", { includeQuestionable: true });
-  assert.deepEqual(withQ.excluded.map(p => p.name), ["Star Out"]);
+  assert.deepEqual(withQ.excluded.map(p => p.name),
+    ["Postponed Center", "Postponed Star", "Star Disabled", "Star Doubtful", "Star Out"]);
   assert.ok(names(classicLineup(highs, withQ.players)).includes("Star Questionable"));
   assert.ok(!names(classicLineup(highs, parsePlayers(data, "Classic").players)).includes("Star Questionable"));
 });

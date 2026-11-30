@@ -1,9 +1,9 @@
 {
  "draftables": [
   {
-   "draftableId": 1204,
+   "draftableId": 1223,
    "displayName": "BOS 0",
-   "playerId": 1203,
+   "playerId": 1222,
    "position": "G",
    "rosterSlotId": 400,
    "salary": 11400,
@@ -30,9 +30,9 @@
    ]
   },
   {
-   "draftableId": 1205,
+   "draftableId": 1224,
    "displayName": "BOS 0",
-   "playerId": 1203,
+   "playerId": 1222,
    "position": "G",
    "rosterSlotId": 401,
    "salary": 7600,
@@ -59,9 +59,9 @@
    ]
   },
   {
-   "draftableId": 1207,
+   "draftableId": 1226,
    "displayName": "BOS 1",
-   "playerId": 1206,
+   "playerId": 1225,
    "position": "G",
    "rosterSlotId": 400,
    "salary": 17700,
@@ -88,9 +88,9 @@
    ]
   },
   {
-   "draftableId": 1208,
+   "draftableId": 1227,
    "displayName": "BOS 1",
-   "playerId": 1206,
+   "playerId": 1225,
    "position": "G",
    "rosterSlotId": 401,
    "salary": 11800,
@@ -117,9 +117,9 @@
    ]
   },
   {
-   "draftableId": 1210,
+   "draftableId": 1229,
    "displayName": "BOS 2",
-   "playerId": 1209,
+   "playerId": 1228,
    "position": "G",
    "rosterSlotId": 400,
    "salary": 12600,
@@ -146,9 +146,9 @@
    ]
   },
   {
-   "draftableId": 1211,
+   "draftableId": 1230,
    "displayName": "BOS 2",
-   "playerId": 1209,
+   "playerId": 1228,
    "position": "G",
    "rosterSlotId": 401,
    "salary": 8400,
@@ -175,9 +175,9 @@
    ]
   },
   {
-   "draftableId": 1213,
+   "draftableId": 1232,
    "displayName": "BOS 3",
-   "playerId": 1212,
+   "playerId": 1231,
    "position": "G",
    "rosterSlotId": 400,
    "salary": 6600,
@@ -204,9 +204,9 @@
    ]
   },
   {
-   "draftableId": 1214,
+   "draftableId": 1233,
    "displayName": "BOS 3",
-   "playerId": 1212,
+   "playerId": 1231,
    "position": "G",
    "rosterSlotId": 401,
    "salary": 4400,
@@ -233,9 +233,9 @@
    ]
   },
   {
-   "draftableId": 1216,
+   "draftableId": 1235,
    "displayName": "BOS 4",
-   "playerId": 1215,
+   "playerId": 1234,
    "position": "G",
    "rosterSlotId": 400,
    "salary": 12600,
@@ -262,9 +262,9 @@
    ]
   },
   {
-   "draftableId": 1217,
+   "draftableId": 1236,
    "displayName": "BOS 4",
-   "playerId": 1215,
+   "playerId": 1234,
    "position": "G",
    "rosterSlotId": 401,
    "salary": 8400,
@@ -291,9 +291,9 @@
    ]
   },
   {
-   "draftableId": 1219,
+   "draftableId": 1238,
    "displayName": "BOS 5",
-   "playerId": 1218,
+   "playerId": 1237,
    "position": "G",
    "rosterSlotId": 400,
    "salary": 14700,
@@ -320,9 +320,9 @@
    ]
   },
   {
-   "draftableId": 1220,
+   "draftableId": 1239,
    "displayName": "BOS 5",
-   "playerId": 1218,
+   "playerId": 1237,
    "position": "G",
    "rosterSlotId": 401,
    "salary": 9800,
@@ -349,9 +349,9 @@
    ]
   },
   {
-   "draftableId": 1222,
+   "draftableId": 1241,
    "displayName": "BOS 6",
-   "playerId": 1221,
+   "playerId": 1240,
    "position": "G",
    "rosterSlotId": 400,
    "salary": 4800,
@@ -378,9 +378,9 @@
    ]
   },
   {
-   "draftableId": 1223,
+   "draftableId": 1242,
    "displayName": "BOS 6",
-   "playerId": 1221,
+   "playerId": 1240,
    "position": "G",
    "rosterSlotId": 401,
    "salary": 3200,
@@ -407,9 +407,9 @@
    ]
   },
   {
-   "draftableId": 1225,
+   "draftableId": 1244,
    "displayName": "BOS 7",
-   "playerId": 1224,
+   "playerId": 1243,
    "position": "G",
    "rosterSlotId": 400,
    "salary": 5700,
@@ -436,9 +436,9 @@
    ]
   },
   {
-   "draftableId": 1226,
+   "draftableId": 1245,
    "displayName": "BOS 7",
-   "playerId": 1224,
+   "playerId": 1243,
    "position": "G",
    "rosterSlotId": 401,
    "salary": 3800,
@@ -465,9 +465,9 @@
    ]
   },
   {
-   "draftableId": 1228,
+   "draftableId": 1247,
    "displayName": "BOS 8",
-   "playerId": 1227,
+   "playerId": 1246,
    "position": "G",
    "rosterSlotId": 400,
    "salary": 16200,
@@ -494,9 +494,9 @@
    ]
   },
   {
-   "draftableId": 1229,
+   "draftableId": 1248,
    "displayName": "BOS 8",
-   "playerId": 1227,
+   "playerId": 1246,
    "position": "G",
    "rosterSlotId": 401,
    "salary": 10800,
@@ -523,9 +523,9 @@
    ]
   },
   {
-   "draftableId": 1231,
+   "draftableId": 1250,
    "displayName": "BOS 9",
-   "playerId": 1230,
+   "playerId": 1249,
    "position": "G",
    "rosterSlotId": 400,
    "salary": 14400,
@@ -552,9 +552,9 @@
    ]
   },
   {
-   "draftableId": 1232,
+   "draftableId": 1251,
    "displayName": "BOS 9",
-   "playerId": 1230,
+   "playerId": 1249,
    "position": "G",
    "rosterSlotId": 401,
    "salary": 9600,
@@ -581,9 +581,9 @@
    ]
   },
   {
-   "draftableId": 1234,
+   "draftableId": 1253,
    "displayName": "DET 0",
-   "playerId": 1233,
+   "playerId": 1252,
    "position": "G",
    "rosterSlotId": 400,
    "salary": 11400,
@@ -610,9 +610,9 @@
    ]
   },
   {
-   "draftableId": 1235,
+   "draftableId": 1254,
    "displayName": "DET 0",
-   "playerId": 1233,
+   "playerId": 1252,
    "position": "G",
    "rosterSlotId": 401,
    "salary": 7600,
@@ -639,9 +639,9 @@
    ]
   },
   {
-   "draftableId": 1237,
+   "draftableId": 1256,
    "displayName": "DET 1",
-   "playerId": 1236,
+   "playerId": 1255,
    "position": "G",
    "rosterSlotId": 400,
    "salary": 14700,
@@ -668,9 +668,9 @@
    ]
   },
   {
-   "draftableId": 1238,
+   "draftableId": 1257,
    "displayName": "DET 1",
-   "playerId": 1236,
+   "playerId": 1255,
    "position": "G",
    "rosterSlotId": 401,
    "salary": 9800,
@@ -697,9 +697,9 @@
    ]
   },
   {
-   "draftableId": 1240,
+   "draftableId": 1259,
    "displayName": "DET 2",
-   "playerId": 1239,
+   "playerId": 1258,
    "position": "G",
    "rosterSlotId": 400,
    "salary": 14700,
@@ -726,9 +726,9 @@
    ]
   },
   {
-   "draftableId": 1241,
+   "draftableId": 1260,
    "displayName": "DET 2",
-   "playerId": 1239,
+   "playerId": 1258,
    "position": "G",
    "rosterSlotId": 401,
    "salary": 9800,
@@ -755,9 +755,9 @@
    ]
   },
   {
-   "draftableId": 1243,
+   "draftableId": 1262,
    "displayName": "DET 3",
-   "playerId": 1242,
+   "playerId": 1261,
    "position": "G",
    "rosterSlotId": 400,
    "salary": 12900,
@@ -784,9 +784,9 @@
    ]
   },
   {
-   "draftableId": 1244,
+   "draftableId": 1263,
    "displayName": "DET 3",
-   "playerId": 1242,
+   "playerId": 1261,
    "position": "G",
    "rosterSlotId": 401,
    "salary": 8600,
@@ -813,9 +813,9 @@
    ]
   },
   {
-   "draftableId": 1246,
+   "draftableId": 1265,
    "displayName": "DET 4",
-   "playerId": 1245,
+   "playerId": 1264,
    "position": "G",
    "rosterSlotId": 400,
    "salary": 3600,
@@ -842,9 +842,9 @@
    ]
   },
   {
-   "draftableId": 1247,
+   "draftableId": 1266,
    "displayName": "DET 4",
-   "playerId": 1245,
+   "playerId": 1264,
    "position": "G",
    "rosterSlotId": 401,
    "salary": 2400,
@@ -871,9 +871,9 @@
    ]
   },
   {
-   "draftableId": 1249,
+   "draftableId": 1268,
    "displayName": "DET 5",
-   "playerId": 1248,
+   "playerId": 1267,
    "position": "G",
    "rosterSlotId": 400,
    "salary": 7500,
@@ -900,9 +900,9 @@
    ]
   },
   {
-   "draftableId": 1250,
+   "draftableId": 1269,
    "displayName": "DET 5",
-   "playerId": 1248,
+   "playerId": 1267,
    "position": "G",
    "rosterSlotId": 401,
    "salary": 5000,
@@ -929,9 +929,9 @@
    ]
   },
   {
-   "draftableId": 1252,
+   "draftableId": 1271,
    "displayName": "DET 6",
-   "playerId": 1251,
+   "playerId": 1270,
    "position": "G",
    "rosterSlotId": 400,
    "salary": 17700,
@@ -958,9 +958,9 @@
    ]
   },
   {
-   "draftableId": 1253,
+   "draftableId": 1272,
    "displayName": "DET 6",
-   "playerId": 1251,
+   "playerId": 1270,
    "position": "G",
    "rosterSlotId": 401,
    "salary": 11800,
@@ -987,9 +987,9 @@
    ]
   },
   {
-   "draftableId": 1255,
+   "draftableId": 1274,
    "displayName": "DET 7",
-   "playerId": 1254,
+   "playerId": 1273,
    "position": "G",
    "rosterSlotId": 400,
    "salary": 11400,
@@ -1016,9 +1016,9 @@
    ]
   },
   {
-   "draftableId": 1256,
+   "draftableId": 1275,
    "displayName": "DET 7",
-   "playerId": 1254,
+   "playerId": 1273,
    "position": "G",
    "rosterSlotId": 401,
    "salary": 7600,
@@ -1045,9 +1045,9 @@
    ]
   },
   {
-   "draftableId": 1258,
+   "draftableId": 1277,
    "displayName": "DET 8",
-   "playerId": 1257,
+   "playerId": 1276,
    "position": "G",
    "rosterSlotId": 400,
    "salary": 6600,
@@ -1074,9 +1074,9 @@
    ]
   },
   {
-   "draftableId": 1259,
+   "draftableId": 1278,
    "displayName": "DET 8",
-   "playerId": 1257,
+   "playerId": 1276,
    "position": "G",
    "rosterSlotId": 401,
    "salary": 4400,
@@ -1103,9 +1103,9 @@
    ]
   },
   {
-   "draftableId": 1261,
+   "draftableId": 1280,
    "displayName": "DET 9",
-   "playerId": 1260,
+   "playerId": 1279,
    "position": "G",
    "rosterSlotId": 400,
    "salary": 15000,
@@ -1132,9 +1132,9 @@
    ]
   },
   {
-   "draftableId": 1262,
+   "draftableId": 1281,
    "displayName": "DET 9",
-   "playerId": 1260,
+   "playerId": 1279,
    "position": "G",
    "rosterSlotId": 401,
    "salary": 10000,
@@ -1161,9 +1161,9 @@
    ]
   },
   {
-   "draftableId": 1264,
+   "draftableId": 1283,
    "displayName": "Star Out",
-   "playerId": 1263,
+   "playerId": 1282,
    "position": "F",
    "rosterSlotId": 400,
    "salary": 4500,
@@ -1190,9 +1190,9 @@
    ]
   },
   {
-   "draftableId": 1265,
+   "draftableId": 1284,
    "displayName": "Star Out",
-   "playerId": 1263,
+   "playerId": 1282,
    "position": "F",
    "rosterSlotId": 401,
    "salary": 3000,

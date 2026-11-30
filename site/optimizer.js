@@ -13,7 +13,14 @@ export const ROSTER_SLOTS = {
 // Classic lineups need players from at least 2 games; Showdown from 2 teams.
 const CLASSIC_MIN_GAMES = 2;
 const CAPTAIN_MIN_TEAMS = 2;
-const EXCLUDED_STATUSES = new Set(["OUT", "Q"]);
+// DraftKings statuses that mean the player will not play, plus DISABLED
+// (DraftKings disabled the player) and POSTPONED (their game was postponed or
+// cancelled). Same lists as OUT_STATUSES / QUESTIONABLE_STATUSES in main.py.
+const OUT_STATUSES = new Set(["OUT", "O", "D", "SUSP", "NA", "IR", "INJ", "DISABLED", "POSTPONED"]);
+// Questionable / game-time decision: left out unless includeQuestionable.
+const QUESTIONABLE_STATUSES = new Set(["Q", "GTD"]);
+// Any other status ("None" = healthy, or e.g. probable) counts as available.
+const DEAD_GAME = /postpon|cancel|suspend/i;
 // Showdowns of the same teams starting this close together cover one game: a
 // late tip's second-half In-Game Showdown opens after midnight ET.
 const SAME_GAME_WINDOW_MS = 12 * 60 * 60 * 1000;
@@ -76,10 +83,13 @@ const firstByName = rows => {
   return rows.filter(r => !seen.has(r.name) && seen.add(r.name));
 };
 
-/** Player entries from a draftables response, minus OUT and (unless
- * includeQuestionable) Q players; `excluded` lists who was left out. */
+/** Player entries from a draftables response, minus players who won't play
+ * and (unless includeQuestionable) questionable ones; `excluded` lists who
+ * was left out. */
 export function parsePlayers(data, mode, { includeQuestionable = false } = {}) {
-  const leaveOut = includeQuestionable ? new Set(["OUT"]) : EXCLUDED_STATUSES;
+  const leaveOut = includeQuestionable ? OUT_STATUSES : new Set([...OUT_STATUSES, ...QUESTIONABLE_STATUSES]);
+  const deadGames = new Set((data.competitions || [])
+    .filter(c => DEAD_GAME.test(c.competitionState || "")).map(c => c.competitionId));
   const draftables = data.draftables || [];
   const fppgId = (data.draftStats || []).find(s => String(s.abbr || "").toUpperCase() === "FPPG")?.id ?? null;
   const { compDates, fallback } = competitionDates(data);
@@ -100,7 +110,7 @@ export function parsePlayers(data, mode, { includeQuestionable = false } = {}) {
       fppg: extractFppg(p.draftStatAttributes || [], fppgId),
       rosterPosition: minSalary.size && salary > (minSalary.get(name) ?? salary) ? "CPT" : "UTIL",
       team: p.teamAbbreviation ?? "",
-      status: p.status ?? "None",
+      status: p.isDisabled ? "DISABLED" : deadGames.has(competitionId(p)) ? "POSTPONED" : (p.status || "None"),
       gameDate: compDates.get(competitionId(p)) ?? fallback,
       gameId: competitionId(p),
     };
@@ -110,7 +120,10 @@ export function parsePlayers(data, mode, { includeQuestionable = false } = {}) {
     .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
     .map(({ name, team, status }) => ({ name, team, status }));
   const log = excluded.map(p => `  Excluding ${p.name} (${p.status})`);
-  log.push(`Loaded ${players.length} player entries (${all.length - players.length} excluded as ${[...leaveOut].join("/")}).`);
+  for (const status of [...new Set(players.map(p => p.status))].filter(s => s !== "None").sort()) {
+    if (!QUESTIONABLE_STATUSES.has(status)) log.push(`  Note: status '${status}' counts as available`);
+  }
+  log.push(`Loaded ${players.length} player entries (${all.length - players.length} excluded).`);
   return { players, gameDate: fallback, log, excluded, competitions: data.competitions || [] };
 }
 
