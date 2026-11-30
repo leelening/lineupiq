@@ -19,6 +19,7 @@ on:
 
 permissions:
   contents: write   # commit history.csv back to main
+  actions: read     # check that the Pages artifact is listed before deploying
   pages: write
   id-token: write
 
@@ -85,6 +86,20 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+
+      # deploy-pages looks the artifact up only once; GitHub can take a few
+      # seconds to list a just-uploaded artifact, and it fails with "No
+      # artifacts named github-pages". Wait until the artifact is listed.
+      - name: Wait for the Pages artifact to be listed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 30); do
+            n=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=github-pages" -q .total_count || echo 0)
+            if [ "$n" -ge 1 ]; then echo "listed after ~$((2 * (i - 1)))s"; exit 0; fi
+            sleep 2
+          done
+          echo "::warning::github-pages artifact still not listed after 60s; trying to deploy anyway"
 
       # Reuse the build runner so a second queued job cannot block every refresh.
       - id: deployment
