@@ -1,14 +1,14 @@
 """Build the static data files for the LineupIQ GitHub Pages site.
 
-DraftKings answers 403 to player (draftables) requests from GitHub Actions, so
-lineups are solved in the visitor's browser instead (``site/optimizer.js``):
-the draftables API allows cross-origin reads, while the lobby does not. This
-script reads the lobby, which still works from Actions, and writes
+Lineups are solved in the visitor's browser (``site/optimizer.js``): the
+draftables API allows cross-origin reads, while the lobby does not. This
+script reads the lobby and writes
 ``<out>/data/slates.json``: every single-game Showdown plus the main Classic
 slate, in the order the page should solve them (pre-game Showdowns first, so an
 In-Game Showdown of the same game is the one skipped). ``history.csv`` is
 exported to ``<out>/data/history.json`` for the History tab; past lineups still
-get their actual fantasy points filled in, but no new lineups are recorded.
+get their actual fantasy points filled in. New lineups are recorded by a
+separate workflow step (``main.py --record``), not by this script.
 
 Days with no NBA slate (offseason, All-Star break) are not an error: a JSON
 file with ``status: "no_games"`` is written so the site still deploys. If the

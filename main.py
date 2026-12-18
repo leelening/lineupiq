@@ -676,9 +676,9 @@ def _lobby_start(dg):
 def _record_today(oprk_weight=0.0, now=None):
     """Solve today's slates as the website shows them and save each to history.csv.
 
-    GitHub Actions cannot fetch DraftKings player data (403), so this is how new
-    lineups reach the History tab: run it before the day's first lock and commit
-    history.csv; the hourly workflow fills in actual points after the games.
+    This is how new lineups reach the History tab. The scheduled workflow runs
+    it on every build and commits history.csv, then fills in actual points
+    after the games; it can also be run by hand before the day's first lock.
     Lineups must be recorded before lock: DraftKings later updates its averages
     and clears injury statuses, so past slates cannot be re-solved faithfully.
 
