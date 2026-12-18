@@ -62,6 +62,12 @@ jobs:
           npm ci --ignore-scripts
           npm test
 
+      # Before the build, so history.json includes today's pending lineups.
+      # Re-running replaces a slate's lineup until it locks, so the last run
+      # before lock is the one kept. Never fatal: the site must still deploy.
+      - name: Record today's lineups to history.csv
+        run: uv run main.py --record || echo "::warning::Could not record today's lineups"
+
       - name: Review past lineups, list today's slates, write site data
         env:  # inputs go through env, never pasted into the script
           MODE: ${{ inputs.mode }}
