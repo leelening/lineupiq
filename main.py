@@ -44,8 +44,9 @@ GAME_TYPE_LABELS = {
     343: "Single Stat - Points",
 }
 
+# No User-Agent here: requests sends its own. DraftKings' CDN (Akamai) answers
+# 403 to a browser User-Agent that the rest of the request does not match.
 REQUEST_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64)",
     "Accept": "*/*",
     "Origin": "https://www.draftkings.com",
     "Referer": "https://www.draftkings.com/",
