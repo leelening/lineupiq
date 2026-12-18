@@ -14,10 +14,12 @@ on:
         description: "Draft group ID (blank = auto)"
         default: ""
   schedule:
-    # Hourly, about 7 am – 11 pm ET (12:17–04:17 UTC), so the slate list drops
-    # locked slates and picks up new ones quickly. The build only reads the
-    # lobby, so it is cheap. Minute 17: GitHub delays top-of-hour schedules most.
-    - cron: "17 12-23,0-4 * * *"
+    # Four times a day (UTC; ET is 5 hours behind in winter, 4 in summer):
+    # 15:17 and 20:17 list the day's slates and record lineups, 23:17 records
+    # them again shortly before the usual evening lock, and 07:17 fills in
+    # actual points after the late games. GitHub delays scheduled runs, often
+    # by hours, so the earlier runs also cover a late 23:17.
+    - cron: "17 7,15,20,23 * * *"
 
 permissions:
   contents: write   # commit history.csv back to main

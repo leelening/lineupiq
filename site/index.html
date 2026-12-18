@@ -401,7 +401,7 @@ const BUILD = '__BUILD__';
     }
     let html = toolbar() + [...days.values()].map(g => `<h3 class="day">${esc(g.label)}</h3>${g.items.map(slateCard).join('')}`).join('');
     if (!open.length) {
-      html += `<div class="empty"><strong>Every listed slate has locked</strong>New slates show up here once DraftKings posts them; the list refreshes hourly.</div>`;
+      html += `<div class="empty"><strong>Every listed slate has locked</strong>New slates show up here once DraftKings posts them; the list refreshes a few times a day.</div>`;
     }
     if (locked.length) {
       html += `<details class="locked"><summary>Already locked (${locked.length})</summary>${locked.map(slateCard).join('')}</details>`;
@@ -453,7 +453,7 @@ const BUILD = '__BUILD__';
     }
     if (data.status === 'error') {
       emptyToday("Couldn't read today's slate list",
-        "DraftKings' lobby didn't answer at the last update; the site retries every hour.", true, data.message);
+        "DraftKings' lobby didn't answer at the last update; the site retries a few times a day.", true, data.message);
       return;
     }
     if (data.status !== 'ok') { emptyToday('No NBA slates right now', data.message); return; }
